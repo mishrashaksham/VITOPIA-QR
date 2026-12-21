@@ -1,4 +1,4 @@
-# VITOPIA-QR — Prototype Backend & Gate UI (Phases 1–3)
+# VITOPIA-QR — Prototype Backend, Gate UI & Verification Harness (Phases 1–4)
 
 Node.js (TypeScript) + PostgreSQL backend prototype for the 3-lane LAN check-in flow.
 
@@ -115,6 +115,22 @@ With the server running (`HOST=0.0.0.0`, default port `3000`):
 - **Gate Scanner (Android Chrome):** `http://<laptop-ip>:3000/scan` (use HTTPS or `localhost` for camera `BarcodeDetector` & torch; manual token fallback works over plain HTTP LAN). Stores lane (`LANE-1` / `LANE-2` / `LANE-3`), volunteer label, and pending retry queue (`scan_id` preserved) in `localStorage`.
 - **Admin / Help Desk:** `http://<laptop-ip>:3000/admin` (live counts polled every 5s, lookup without `email`, revoke action, and optional manual check-in override gated by `ADMIN_OVERRIDE_TOKEN`).
 - **Student Pass Re-download:** `http://<laptop-ip>:3000/pass`
+
+## Phase 4 Verification & Ops Runbook
+
+See [docs/PHASE4-RUNBOOK.md](./docs/PHASE4-RUNBOOK.md) for the complete 3-lane LAN setup, HTTPS/torch note, failure drills, and post-event export/cleanup checklist.
+
+```bash
+# Pre-event sanity & key/timezone check
+npm run drill:check -- --url http://127.0.0.1:3000
+
+# Full scan lifecycle drill on a dedicated throwaway pass
+npm run drill:check -- --url http://127.0.0.1:3000 --pass-id SEEDPASS00000001
+
+# Concurrent duplicate & retry stress checks
+npm run stress:scan -- --url http://127.0.0.1:3000 --passes ./drill-passes.json --mode duplicates --concurrency 20 --requests 60 --lanes 3
+npm run stress:scan -- --url http://127.0.0.1:3000 --passes ./drill-passes.json --mode retries --concurrency 20 --requests 60
+```
 
 ## API Endpoints
 
