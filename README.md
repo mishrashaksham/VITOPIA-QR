@@ -1,4 +1,4 @@
-# VITOPIA-QR — Phase 1 & Phase 2 Backend Prototype
+# VITOPIA-QR — Prototype Backend & Gate UI (Phases 1–3)
 
 Node.js (TypeScript) + PostgreSQL backend prototype for the 3-lane LAN check-in flow.
 
@@ -108,14 +108,26 @@ http://<laptop-ip>:3000/pass
 
 Enter a Registration Number to view and save/download the QR pass (revoked passes are blocked with `403`, and `email` / signing keys are never returned).
 
+## Phase 3 LAN Pages
+
+With the server running (`HOST=0.0.0.0`, default port `3000`):
+
+- **Gate Scanner (Android Chrome):** `http://<laptop-ip>:3000/scan` (use HTTPS or `localhost` for camera `BarcodeDetector` & torch; manual token fallback works over plain HTTP LAN). Stores lane (`LANE-1` / `LANE-2` / `LANE-3`), volunteer label, and pending retry queue (`scan_id` preserved) in `localStorage`.
+- **Admin / Help Desk:** `http://<laptop-ip>:3000/admin` (live counts polled every 5s, lookup without `email`, revoke action, and optional manual check-in override gated by `ADMIN_OVERRIDE_TOKEN`).
+- **Student Pass Re-download:** `http://<laptop-ip>:3000/pass`
+
 ## API Endpoints
 
 | Method | Path | Body / Query | Notes |
 | --- | --- | --- | --- |
 | `GET` | `/health` | — | DB ping + current IST entry window status |
 | `GET` | `/pass` | — | Minimal mobile-friendly lost-pass re-download page (`public/pass.html`) |
+| `GET` | `/scan` | — | Mobile-first gate scanner page (`public/scan.html`, `BarcodeDetector` + torch + retry queue) |
+| `GET` | `/admin` | — | Tiny admin/help-desk page (`public/admin.html`, live summary + lookup + revoke) |
+| `GET` | `/api/admin/summary` | — | Aggregate pass counts + per-lane `GRANTED`/`REJECTED` counts |
+| `POST` | `/api/admin/override` | `{ pass_id, reason, lane_id? }` + `x-admin-token` | Disabled unless `ADMIN_OVERRIDE_TOKEN` is set; logs `[ADMIN_OVERRIDE]` in `scan_logs` |
 | `POST` | `/api/passes/issue` | `{ reg_number, holder_name, email, event_code }` | DB-first commit, then ES256 QR email (`SENT` / `FAILED`) |
-| `GET` | `/api/passes/lookup?reg_number=...` | Query `reg_number` | Returns latest pass summary (`404` if not found) |
+| `GET` | `/api/passes/lookup?reg_number=...` | Query `reg_number` | Returns latest pass summary (no `email`; `404` if not found) |
 | `GET` | `/api/passes/download?reg_number=...` | Query `reg_number` (optional `event_code`) | Returns pass + `qr_data_url` (no `email`; `403` if revoked, `404` if missing) |
 | `POST` | `/api/scans/verify` | `{ token, lane_id, scan_id }` | Checks window + ES256 sig + atomic claim (`GRANTED` / `RETRY` / `ALREADY_USED` / `REVOKED`) |
 | `POST` | `/api/scans/reject` | `{ pass_id, scan_id, lane_id, reason }` | Rolls back `used=false` only if `last_scan_id` matches |

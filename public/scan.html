@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <title>VITOPIA-QR — Gate Scanner</title>
+    <style>
+      :root {
+        color-scheme: dark light;
+        --bg: #0e1319;
+        --card: #171f2b;
+        --text: #f3f6fb;
+        --muted: #9aa7ba;
+        --border: #2a3647;
+        --accent: #2563eb;
+        --green-bg: #124d2c;
+        --green-border: #22c55e;
+        --red-bg: #5a1818;
+        --red-border: #ef4444;
+        --yellow-bg: #59410a;
+        --yellow-border: #f59e0b;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        padding: 0.75rem 0.75rem 2.5rem;
+      }
+
+      .wrap {
+        max-width: 480px;
+        margin: 0 auto;
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 0.9rem;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.15rem;
+      }
+
+      .row {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+      }
+
+      label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 0.25rem;
+      }
+
+      select,
+      input[type="text"],
+      textarea {
+        width: 100%;
+        padding: 0.65rem 0.75rem;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: #0d1218;
+        color: var(--text);
+        font-size: 0.95rem;
+      }
+
+      button {
+        appearance: none;
+        border: none;
+        border-radius: 10px;
+        padding: 0.7rem 0.9rem;
+        font-size: 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+        color: #fff;
+        background: var(--accent);
+      }
+
+      button.secondary {
+        background: #2b384c;
+      }
+
+      button.danger {
+        background: #dc2626;
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .note {
+        margin: 0.4rem 0 0;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      .video-box {
+        position: relative;
+        width: 100%;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #000;
+        aspect-ratio: 4 / 3;
+        margin-top: 0.6rem;
+      }
+
+      video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .status-card {
+        border-width: 2px;
+        border-style: solid;
+      }
+
+      .status-card.green {
+        background: var(--green-bg);
+        border-color: var(--green-border);
+      }
+
+      .status-card.red {
+        background: var(--red-bg);
+        border-color: var(--red-border);
+      }
+
+      .status-card.yellow {
+        background: var(--yellow-bg);
+        border-color: var(--yellow-border);
+      }
+
+      .outcome-title {
+        margin: 0 0 0.25rem;
+        font-size: 1.35rem;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+      }
+
+      .holder-name {
+        margin: 0.4rem 0 0.1rem;
+        font-size: 1.35rem;
+        font-weight: 800;
+      }
+
+      .reg-no {
+        margin: 0 0 0.35rem;
+        font-size: 1.05rem;
+        font-weight: 700;
+      }
+
+      .meta {
+        margin: 0.15rem 0;
+        font-size: 0.82rem;
+        color: rgba(255, 255, 255, 0.85);
+        word-break: break-all;
+      }
+
+      .reject-box {
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.25);
+        display: grid;
+        gap: 0.45rem;
+      }
+
+      .queue-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .pill {
+        display: inline-block;
+        padding: 0.2rem 0.55rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        background: #2b384c;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="card">
+        <div class="row" style="justify-content: space-between; margin-bottom: 0.6rem;">
+          <h1>VITOPIA Gate Scanner</h1>
+          <span id="conn-pill" class="pill">Ready</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="lane-select">Lane</label>
+            <select id="lane-select">
+              <option value="LANE-1">LANE-1</option>
+              <option value="LANE-2">LANE-2</option>
+              <option value="LANE-3">LANE-3</option>
+            </select>
+          </div>
+          <div>
+            <label for="volunteer-input">Volunteer / Device</label>
+            <input id="volunteer-input" type="text" placeholder="e.g. Phone-1" autocomplete="off" />
+          </div>
+        </div>
+      </header>
+
+      <section id="result-card" class="card status-card" aria-live="assertive" hidden>
+        <p id="outcome-title" class="outcome-title"></p>
+        <p id="outcome-detail" class="meta"></p>
+        <p id="holder-name" class="holder-name" hidden></p>
+        <p id="reg-no" class="reg-no" hidden></p>
+        <p id="pass-meta" class="meta"></p>
+
+        <div id="reject-box" class="reject-box" hidden>
+          <label for="reject-reason" style="color: #fff;">ID Mismatch / Reject Reason</label>
+          <input id="reject-reason" type="text" value="College ID mismatch" />
+          <button id="reject-btn" type="button" class="danger">Reject &amp; Roll Back Entry</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="grid-2">
+          <button id="cam-toggle-btn" type="button">Start Camera</button>
+          <button id="torch-btn" type="button" class="secondary" disabled>Torch Off</button>
+        </div>
+        <p id="cam-note" class="note"></p>
+        <div id="video-box" class="video-box" hidden>
+          <video id="camera-video" playsinline muted></video>
+        </div>
+      </section>
+
+      <section class="card">
+        <form id="manual-form" novalidate>
+          <label for="token-input">Manual QR Token Fallback</label>
+          <div class="row">
+            <input
+              id="token-input"
+              type="text"
+              placeholder="Paste <pass_id>.<signature>"
+              autocomplete="off"
+            />
+            <button id="manual-submit-btn" type="submit" style="white-space: nowrap;">Verify</button>
+          </div>
+        </form>
+        <p class="note">
+          Single entry 7:00 PM &ndash; 9:00 PM IST. Camera QR scanning uses built-in
+          BarcodeDetector on Android Chrome (HTTPS or localhost).
+        </p>
+      </section>
+
+      <section id="queue-card" class="card" hidden>
+        <div class="queue-bar">
+          <span id="queue-text" style="font-size: 0.9rem; font-weight: 700;"></span>
+          <button id="retry-queue-btn" type="button" class="secondary">Retry Now</button>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const LANE_KEY = 'vitopia_scan_lane';
+      const VOLUNTEER_KEY = 'vitopia_scan_volunteer';
+      const QUEUE_KEY = 'vitopia_scan_retry_queue';
+      const VERIFY_TIMEOUT_MS = 4000;
+      const DEDUPE_MS = 2500;
+
+      const laneSelect = document.getElementById('lane-select');
+      const volunteerInput = document.getElementById('volunteer-input');
+      const connPill = document.getElementById('conn-pill');
+      const resultCard = document.getElementById('result-card');
+      const outcomeTitle = document.getElementById('outcome-title');
+      const outcomeDetail = document.getElementById('outcome-detail');
+      const holderNameEl = document.getElementById('holder-name');
+      const regNoEl = document.getElementById('reg-no');
+      const passMetaEl = document.getElementById('pass-meta');
+      const rejectBox = document.getElementById('reject-box');
+      const rejectReasonInput = document.getElementById('reject-reason');
+      const rejectBtn = document.getElementById('reject-btn');
+      const camToggleBtn = document.getElementById('cam-toggle-btn');
+      const torchBtn = document.getElementById('torch-btn');
+      const camNote = document.getElementById('cam-note');
+      const videoBox = document.getElementById('video-box');
+      const video = document.getElementById('camera-video');
+      const manualForm = document.getElementById('manual-form');
+      const tokenInput = document.getElementById('token-input');
+      const manualSubmitBtn = document.getElementById('manual-submit-btn');
+      const queueCard = document.getElementById('queue-card');
+      const queueText = document.getElementById('queue-text');
+      const retryQueueBtn = document.getElementById('retry-queue-btn');
+
+      let activeStream = null;
+      let videoTrack = null;
+      let torchOn = false;
+      let scanning = false;
+      let scanLoopTimer = null;
+      let detector = null;
+      let inFlight = false;
+      let lastToken = '';
+      let lastTokenAt = 0;
+      let currentGranted = null;
+      let audioCtx = null;
+
+      function initPrefs() {
+        try {
+          const savedLane = localStorage.getItem(LANE_KEY);
+          if (savedLane && ['LANE-1', 'LANE-2', 'LANE-3'].includes(savedLane)) {
+            laneSelect.value = savedLane;
+          }
+          const savedVol = localStorage.getItem(VOLUNTEER_KEY);
+          if (savedVol) volunteerInput.value = savedVol;
+        } catch {
+          // Ignore storage restrictions
+        }
+
+        laneSelect.addEventListener('change', () => {
+          try { localStorage.setItem(LANE_KEY, laneSelect.value); } catch {}
+        });
+        volunteerInput.addEventListener('input', () => {
+          try { localStorage.setItem(VOLUNTEER_KEY, volunteerInput.value.trim()); } catch {}
+        });
+      }
+
+      function loadQueue() {
+        try {
+          const raw = localStorage.getItem(QUEUE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveQueue(items) {
+        try {
+          localStorage.setItem(QUEUE_KEY, JSON.stringify(items));
+        } catch {}
+        renderQueue();
+      }
+
+      function enqueueRetry(item) {
+        const q = loadQueue();
+        if (!q.some((entry) => entry.scan_id === item.scan_id)) {
+          q.push(item);
+          saveQueue(q);
+        }
+      }
+
+      function removeFromQueue(scanId) {
+        const q = loadQueue().filter((entry) => entry.scan_id !== scanId);
+        saveQueue(q);
+      }
+
+      function renderQueue() {
+        const q = loadQueue();
+        if (q.length === 0) {
+          queueCard.hidden = true;
+          return;
+        }
+        queueCard.hidden = false;
+        queueText.textContent = q.length + ' pending retry scan(s) saved locally';
+      }
+
+      function generateScanId(laneId) {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return 'scan-' + laneId + '-' + window.crypto.randomUUID();
+        }
+        return 'scan-' + laneId + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+      }
+
+      function cue(kind) {
+        try {
+          if (navigator.vibrate) {
+            if (kind === 'green') navigator.vibrate([80]);
+            else if (kind === 'red') navigator.vibrate([140, 60, 140]);
+            else navigator.vibrate([60, 80, 60]);
+          }
+        } catch {}
+
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+
+          const playTone = (freq, startOffset, duration) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = kind === 'red' ? 'sawtooth' : 'sine';
+            osc.frequency.value = freq;
+            gain.gain.value = 0.08;
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            const t0 = audioCtx.currentTime + startOffset;
+            osc.start(t0);
+            osc.stop(t0 + duration);
+          };
+
+          if (kind === 'green') {
+            playTone(660, 0, 0.09);
+            playTone(880, 0.09, 0.14);
+          } else if (kind === 'red') {
+            playTone(220, 0, 0.14);
+            playTone(170, 0.18, 0.18);
+          } else {
+            playTone(440, 0, 0.12);
+          }
+        } catch {}
+      }
+
+      function showResult({ color, title, detail, pass, scanId, laneId, allowReject }) {
+        resultCard.hidden = false;
+        resultCard.className = 'card status-card ' + color;
+        outcomeTitle.textContent = title;
+        outcomeDetail.textContent = detail || '';
+
+        if (pass && pass.holder_name) {
+          holderNameEl.textContent = pass.holder_name;
+          holderNameEl.hidden = false;
+          regNoEl.textContent = pass.reg_number + ' • ' + pass.event_code;
+          regNoEl.hidden = false;
+          passMetaEl.textContent =
+            'Pass: ' + pass.pass_id + ' | Lane: ' + (laneId || '') + ' | Scan: ' + (scanId || '');
+        } else {
+          holderNameEl.hidden = true;
+          regNoEl.hidden = true;
+          passMetaEl.textContent = scanId ? 'Lane: ' + (laneId || '') + ' | Scan: ' + scanId : '';
+        }
+
+        if (allowReject && pass && scanId) {
+          currentGranted = { pass_id: pass.pass_id, scan_id: scanId, lane_id: laneId };
+          rejectBox.hidden = false;
+          rejectBtn.disabled = false;
+        } else {
+          currentGranted = null;
+          rejectBox.hidden = true;
+        }
+      }
+
+      async function verifyAttempt(token, laneId, scanId, isRetry) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), VERIFY_TIMEOUT_MS);
+
+        try {
+          const res = await fetch('/api/scans/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token, lane_id: laneId, scan_id: scanId }),
+            signal: controller.signal,
+          });
+          clearTimeout(timer);
+
+          const data = await res.json().catch(() => ({}));
+          removeFromQueue(scanId);
+          connPill.textContent = 'Online';
+
+          if (res.ok && (data.outcome === 'GRANTED' || data.outcome === 'RETRY')) {
+            cue('green');
+            showResult({
+              color: 'green',
+              title: data.outcome === 'RETRY' ? 'GRANTED (RETRY)' : 'GRANTED',
+              detail: 'Verify college ID matches the name & reg number below.',
+              pass: data.pass,
+              scanId: data.scan_id || scanId,
+              laneId: data.lane_id || laneId,
+              allowReject: true,
+            });
+            return 'resolved';
+          }
+
+          const title = data.outcome || data.error || 'DENIED';
+          const detail = data.message || data.reason || ('HTTP ' + res.status);
+          cue('red');
+          showResult({
+            color: 'red',
+            title,
+            detail,
+            pass: data.pass || null,
+            scanId,
+            laneId,
+            allowReject: false,
+          });
+          return 'resolved';
+        } catch {
+          clearTimeout(timer);
+          connPill.textContent = 'LAN Slow / Offline';
+          enqueueRetry({
+            token,
+            lane_id: laneId,
+            scan_id: scanId,
+            queued_at: new Date().toISOString(),
+          });
+          if (!isRetry) {
+            cue('yellow');
+            showResult({
+              color: 'yellow',
+              title: 'PENDING RETRY',
+              detail: 'Network timeout/error. Saved in retry queue with same scan_id.',
+              pass: null,
+              scanId,
+              laneId,
+              allowReject: false,
+            });
+          }
+          return 'queued';
+        }
+      }
+
+      async function handleNewScan(rawToken) {
+        const token = rawToken.trim();
+        if (!token || inFlight) return;
+
+        const now = Date.now();
+        if (token === lastToken && now - lastTokenAt < DEDUPE_MS) return;
+        lastToken = token;
+        lastTokenAt = now;
+
+        const laneId = laneSelect.value;
+        const scanId = generateScanId(laneId);
+        inFlight = true;
+        manualSubmitBtn.disabled = true;
+        try {
+          await verifyAttempt(token, laneId, scanId, false);
+        } finally {
+          inFlight = false;
+          manualSubmitBtn.disabled = false;
+        }
+      }
+
+      async function flushRetryQueue() {
+        if (inFlight) return;
+        const queue = loadQueue();
+        if (queue.length === 0) return;
+
+        inFlight = true;
+        try {
+          for (const item of queue) {
+            const state = await verifyAttempt(item.token, item.lane_id, item.scan_id, true);
+            if (state === 'queued') break;
+          }
+        } finally {
+          inFlight = false;
+        }
+      }
+
+      rejectBtn.addEventListener('click', async () => {
+        if (!currentGranted) return;
+        const reason = rejectReasonInput.value.trim() || 'College ID mismatch';
+        rejectBtn.disabled = true;
+        try {
+          const res = await fetch('/api/scans/reject', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              pass_id: currentGranted.pass_id,
+              scan_id: currentGranted.scan_id,
+              lane_id: currentGranted.lane_id,
+              reason,
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.rejected) {
+            cue('red');
+            showResult({
+              color: 'red',
+              title: 'REJECTED — ROLLED BACK',
+              detail: 'Pass reset to unused so the real owner can enter later. Reason: ' + reason,
+              pass: data.pass,
+              scanId: currentGranted.scan_id,
+              laneId: currentGranted.lane_id,
+              allowReject: false,
+            });
+          } else {
+            cue('red');
+            outcomeDetail.textContent = 'Reject refused: ' + (data.reason || data.message || res.status);
+            rejectBtn.disabled = false;
+          }
+        } catch {
+          cue('yellow');
+          outcomeDetail.textContent = 'Network error while rejecting. Please retry immediately.';
+          rejectBtn.disabled = false;
+        }
+      });
+
+      manualForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const val = tokenInput.value.trim();
+        if (!val) return;
+        tokenInput.value = '';
+        await handleNewScan(val);
+      });
+
+      retryQueueBtn.addEventListener('click', flushRetryQueue);
+      window.addEventListener('online', flushRetryQueue);
+      setInterval(flushRetryQueue, 4000);
+
+      async function detectBarcodeSupport() {
+        if (!('BarcodeDetector' in window)) return null;
+        try {
+          const formats = await window.BarcodeDetector.getSupportedFormats();
+          if (formats.includes('qr_code')) {
+            return new window.BarcodeDetector({ formats: ['qr_code'] });
+          }
+        } catch {}
+        return null;
+      }
+
+      function stopCamera() {
+        scanning = false;
+        if (scanLoopTimer) {
+          clearTimeout(scanLoopTimer);
+          scanLoopTimer = null;
+        }
+        if (activeStream) {
+          activeStream.getTracks().forEach((t) => t.stop());
+          activeStream = null;
+        }
+        videoTrack = null;
+        torchOn = false;
+        torchBtn.disabled = true;
+        torchBtn.textContent = 'Torch Off';
+        video.srcObject = null;
+        videoBox.hidden = true;
+        camToggleBtn.textContent = 'Start Camera';
+      }
+
+      async function pollFrame() {
+        if (!scanning || !detector || video.readyState < 2) {
+          if (scanning) scanLoopTimer = setTimeout(pollFrame, 180);
+          return;
+        }
+        try {
+          const codes = await detector.detect(video);
+          if (codes.length > 0 && codes[0].rawValue) {
+            await handleNewScan(codes[0].rawValue);
+          }
+        } catch {}
+        if (scanning) scanLoopTimer = setTimeout(pollFrame, 180);
+      }
+
+      camToggleBtn.addEventListener('click', async () => {
+        if (scanning) {
+          stopCamera();
+          camNote.textContent = 'Camera stopped.';
+          return;
+        }
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          camNote.textContent = 'Camera API unavailable (use HTTPS or localhost). Use manual token fallback.';
+          return;
+        }
+
+        detector = await detectBarcodeSupport();
+        if (!detector) {
+          camNote.textContent = 'BarcodeDetector QR scanning is unavailable in this browser. Use manual token fallback.';
+          return;
+        }
+
+        try {
+          activeStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false,
+          });
+          video.srcObject = activeStream;
+          await video.play();
+          videoTrack = activeStream.getVideoTracks()[0] || null;
+
+          const caps = videoTrack && typeof videoTrack.getCapabilities === 'function'
+            ? videoTrack.getCapabilities()
+            : null;
+          if (caps && 'torch' in caps) {
+            torchBtn.disabled = false;
+            torchBtn.textContent = 'Torch Off';
+            camNote.textContent = 'Camera active. Point at student QR code.';
+          } else {
+            torchBtn.disabled = true;
+            torchBtn.textContent = 'No Torch';
+            camNote.textContent = 'Camera active. Torch not supported on this device/browser.';
+          }
+
+          videoBox.hidden = false;
+          scanning = true;
+          camToggleBtn.textContent = 'Stop Camera';
+          pollFrame();
+        } catch {
+          stopCamera();
+          camNote.textContent = 'Camera permission denied or unavailable. Use manual token fallback.';
+        }
+      });
+
+      torchBtn.addEventListener('click', async () => {
+        if (!videoTrack || typeof videoTrack.applyConstraints !== 'function') return;
+        const next = !torchOn;
+        try {
+          await videoTrack.applyConstraints({ advanced: [{ torch: next }] });
+          torchOn = next;
+          torchBtn.textContent = torchOn ? 'Torch On' : 'Torch Off';
+        } catch {
+          torchBtn.disabled = true;
+          torchBtn.textContent = 'No Torch';
+          camNote.textContent = 'Torch control not supported on this device.';
+        }
+      });
+
+      initPrefs();
+      renderQueue();
+      detectBarcodeSupport().then((det) => {
+        if (!det) {
+          camNote.textContent = 'BarcodeDetector unavailable here — use manual token paste fallback (supported on Android Chrome over HTTPS/localhost).';
+        } else {
+          camNote.textContent = 'Tap Start Camera to scan QR codes.';
+        }
+      });
+    </script>
+  </body>
+</html>

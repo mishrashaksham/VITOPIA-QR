@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VITOPIA-QR — Admin &amp; Help Desk</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f6f9;
+        --card: #ffffff;
+        --text: #141b24;
+        --muted: #526071;
+        --border: #d7dee8;
+        --accent: #1a56db;
+        --danger: #dc2626;
+        --ok-bg: #e6f6ec;
+        --ok-text: #14532d;
+        --err-bg: #fee2e2;
+        --err-text: #991b1b;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f141b;
+          --card: #18202c;
+          --text: #f1f5f9;
+          --muted: #9aa7b8;
+          --border: #2c384a;
+          --accent: #3b82f6;
+          --ok-bg: #11301f;
+          --ok-text: #86efac;
+          --err-bg: #3a1414;
+          --err-text: #fca5a5;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        padding: 1rem;
+      }
+
+      .wrap {
+        max-width: 780px;
+        margin: 0 auto;
+        display: grid;
+        gap: 1rem;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1rem 1.1rem;
+      }
+
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.3rem;
+      }
+
+      h2 {
+        margin: 0 0 0.6rem;
+        font-size: 1.05rem;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(110px, 1fr));
+        gap: 0.65rem;
+      }
+
+      @media (max-width: 600px) {
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .stat {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 0.75rem;
+      }
+
+      .stat-label {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-bottom: 0.2rem;
+      }
+
+      .stat-value {
+        font-size: 1.5rem;
+        font-weight: 800;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 0.75rem;
+        font-size: 0.92rem;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 0.5rem 0.6rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 0.25rem;
+      }
+
+      input[type="text"],
+      input[type="password"] {
+        width: 100%;
+        padding: 0.6rem 0.7rem;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text);
+        font-size: 0.95rem;
+      }
+
+      button {
+        border: none;
+        border-radius: 8px;
+        padding: 0.6rem 0.9rem;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+        color: #fff;
+        background: var(--accent);
+      }
+
+      button.danger {
+        background: var(--danger);
+      }
+
+      button.secondary {
+        background: #475569;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.6rem;
+      }
+
+      .msg {
+        margin-top: 0.65rem;
+        padding: 0.6rem 0.75rem;
+        border-radius: 8px;
+        font-size: 0.88rem;
+      }
+
+      .msg.ok {
+        background: var(--ok-bg);
+        color: var(--ok-text);
+      }
+
+      .msg.err {
+        background: var(--err-bg);
+        color: var(--err-text);
+      }
+
+      .muted {
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
+      .details {
+        margin-top: 0.8rem;
+        padding-top: 0.8rem;
+        border-top: 1px solid var(--border);
+        display: grid;
+        gap: 0.5rem;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="card row">
+        <div>
+          <h1>VITOPIA Admin &amp; Help Desk</h1>
+          <div id="updated-at" class="muted">Loading summary...</div>
+        </div>
+        <button id="refresh-btn" type="button" class="secondary">Refresh</button>
+      </header>
+
+      <section class="card">
+        <h2>Live Entry Summary</h2>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-label">Total Passes</div>
+            <div id="stat-total" class="stat-value">-</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Used (Entered)</div>
+            <div id="stat-used" class="stat-value">-</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Revoked</div>
+            <div id="stat-revoked" class="stat-value">-</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Remaining</div>
+            <div id="stat-remaining" class="stat-value">-</div>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Lane</th>
+              <th>GRANTED</th>
+              <th>REJECTED</th>
+            </tr>
+          </thead>
+          <tbody id="lanes-body">
+            <tr><td colspan="3" class="muted">No lane activity yet.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>Lookup &amp; Actions</h2>
+        <form id="lookup-form" class="row" novalidate>
+          <div style="flex: 1; min-width: 180px;">
+            <label for="lookup-reg">Registration Number</label>
+            <input id="lookup-reg" type="text" placeholder="e.g. 22BCE0001" autocomplete="off" />
+          </div>
+          <div style="align-self: flex-end;">
+            <button type="submit">Lookup</button>
+          </div>
+        </form>
+
+        <div id="action-msg" class="msg" hidden></div>
+
+        <div id="pass-details" class="details" hidden>
+          <div id="pass-summary" style="font-size: 0.92rem;"></div>
+
+          <form id="revoke-form" class="row" novalidate>
+            <div style="flex: 1; min-width: 180px;">
+              <label for="revoke-reason">Revoke Reason</label>
+              <input id="revoke-reason" type="text" placeholder="Duplicate / lost pass" />
+            </div>
+            <div style="align-self: flex-end;">
+              <button id="revoke-btn" type="submit" class="danger">Revoke Pass</button>
+            </div>
+          </form>
+
+          <form id="override-form" class="details" hidden novalidate>
+            <h2 style="margin: 0;">Manual Check-In Override</h2>
+            <div class="grid-2">
+              <div>
+                <label for="override-token">Admin Override Token</label>
+                <input id="override-token" type="password" autocomplete="off" />
+              </div>
+              <div>
+                <label for="override-lane">Lane / Desk</label>
+                <input id="override-lane" type="text" value="HELP_DESK" />
+              </div>
+            </div>
+            <div>
+              <label for="override-reason">Override Reason (logged in scan_logs)</label>
+              <input id="override-reason" type="text" placeholder="Verified ID at help desk" />
+            </div>
+            <div>
+              <button type="submit">Grant Manual Override</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const updatedAt = document.getElementById('updated-at');
+      const refreshBtn = document.getElementById('refresh-btn');
+      const statTotal = document.getElementById('stat-total');
+      const statUsed = document.getElementById('stat-used');
+      const statRevoked = document.getElementById('stat-revoked');
+      const statRemaining = document.getElementById('stat-remaining');
+      const lanesBody = document.getElementById('lanes-body');
+      const lookupForm = document.getElementById('lookup-form');
+      const lookupReg = document.getElementById('lookup-reg');
+      const actionMsg = document.getElementById('action-msg');
+      const passDetails = document.getElementById('pass-details');
+      const passSummary = document.getElementById('pass-summary');
+      const revokeForm = document.getElementById('revoke-form');
+      const revokeReason = document.getElementById('revoke-reason');
+      const revokeBtn = document.getElementById('revoke-btn');
+      const overrideForm = document.getElementById('override-form');
+      const overrideToken = document.getElementById('override-token');
+      const overrideLane = document.getElementById('override-lane');
+      const overrideReason = document.getElementById('override-reason');
+
+      let currentPass = null;
+      let overrideEnabled = false;
+
+      function setMsg(text, kind) {
+        actionMsg.textContent = text;
+        actionMsg.className = 'msg ' + kind;
+        actionMsg.hidden = false;
+      }
+
+      function renderPass(pass) {
+        currentPass = pass;
+        passDetails.hidden = false;
+        passSummary.textContent = '';
+
+        const lines = [
+          'Name: ' + pass.holder_name,
+          'Reg No: ' + pass.reg_number + ' | Event: ' + pass.event_code,
+          'Pass ID: ' + pass.pass_id,
+          'Used: ' + (pass.used ? 'YES (' + (pass.used_lane || '?') + ')' : 'NO') +
+            ' | Revoked: ' + (pass.revoked ? 'YES' : 'NO') +
+            ' | Email Status: ' + pass.email_status,
+        ];
+        lines.forEach((line) => {
+          const p = document.createElement('div');
+          p.textContent = line;
+          passSummary.appendChild(p);
+        });
+
+        revokeBtn.disabled = Boolean(pass.revoked);
+        overrideForm.hidden = !overrideEnabled || pass.used || pass.revoked;
+      }
+
+      async function loadSummary() {
+        try {
+          const res = await fetch('/api/admin/summary', { headers: { Accept: 'application/json' } });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+
+          statTotal.textContent = String(data.total_passes);
+          statUsed.textContent = String(data.used_count);
+          statRevoked.textContent = String(data.revoked_count);
+          statRemaining.textContent = String(data.remaining_count);
+          overrideEnabled = Boolean(data.override_enabled);
+          if (currentPass) {
+            overrideForm.hidden = !overrideEnabled || currentPass.used || currentPass.revoked;
+          }
+
+          lanesBody.textContent = '';
+          const lanes = Array.isArray(data.lanes) ? data.lanes : [];
+          if (lanes.length === 0) {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = 3;
+            td.className = 'muted';
+            td.textContent = 'No lane activity yet.';
+            tr.appendChild(td);
+            lanesBody.appendChild(tr);
+          } else {
+            lanes.forEach((lane) => {
+              const tr = document.createElement('tr');
+              [lane.lane_id, String(lane.granted_count), String(lane.rejected_count)].forEach((val) => {
+                const td = document.createElement('td');
+                td.textContent = val;
+                tr.appendChild(td);
+              });
+              lanesBody.appendChild(tr);
+            });
+          }
+
+          const win = data.entry_window
+            ? ' | Window: ' + data.entry_window.windowStart + '-' + data.entry_window.windowEnd +
+              ' ' + data.entry_window.timeZone + ' (' + (data.entry_window.open ? 'OPEN' : 'CLOSED') + ')'
+            : '';
+          updatedAt.textContent = 'Updated ' + new Date().toLocaleTimeString() + win;
+        } catch {
+          updatedAt.textContent = 'Failed to refresh summary.';
+        }
+      }
+
+      lookupForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        actionMsg.hidden = true;
+        passDetails.hidden = true;
+        currentPass = null;
+
+        const reg = lookupReg.value.trim().toUpperCase();
+        if (!reg) {
+          setMsg('Enter a Registration Number.', 'err');
+          return;
+        }
+
+        try {
+          const res = await fetch('/api/passes/lookup?reg_number=' + encodeURIComponent(reg));
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            setMsg(data.message || 'Pass not found.', 'err');
+            return;
+          }
+          renderPass(data.pass);
+        } catch {
+          setMsg('Network error during lookup.', 'err');
+        }
+      });
+
+      revokeForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!currentPass) return;
+        const reason = revokeReason.value.trim();
+        if (!reason) {
+          setMsg('Enter a revoke reason.', 'err');
+          return;
+        }
+
+        try {
+          const res = await fetch('/api/passes/' + encodeURIComponent(currentPass.pass_id) + '/revoke', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reason, lane_id: 'ADMIN' }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            setMsg(data.message || 'Revoke failed.', 'err');
+            return;
+          }
+          renderPass(data.pass);
+          revokeReason.value = '';
+          setMsg('Pass revoked.', 'ok');
+          loadSummary();
+        } catch {
+          setMsg('Network error during revoke.', 'err');
+        }
+      });
+
+      overrideForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!currentPass) return;
+        const token = overrideToken.value.trim();
+        const reason = overrideReason.value.trim();
+        const laneId = overrideLane.value.trim() || 'HELP_DESK';
+        if (!token || !reason) {
+          setMsg('Admin override token and reason are required.', 'err');
+          return;
+        }
+
+        try {
+          const res = await fetch('/api/admin/override', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-admin-token': token,
+            },
+            body: JSON.stringify({ pass_id: currentPass.pass_id, lane_id: laneId, reason }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            setMsg(data.message || data.outcome || 'Override failed.', 'err');
+            return;
+          }
+          renderPass(data.pass);
+          overrideReason.value = '';
+          setMsg('Manual check-in override granted and logged.', 'ok');
+          loadSummary();
+        } catch {
+          setMsg('Network error during override.', 'err');
+        }
+      });
+
+      refreshBtn.addEventListener('click', loadSummary);
+      loadSummary();
+      setInterval(loadSummary, 5000);
+    </script>
+  </body>
+</html>

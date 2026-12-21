@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse, type Server } from 'node:http';
 import path from 'node:path';
@@ -9,16 +10,27 @@ import {
   RejectedScanReplayError,
   claimPassAtomic,
   findPassByRegAndEvent,
+  getAdminSummary,
   getPassByRegNumber,
+  manualCheckInOverride,
   rejectScanAtomic,
   revokePass,
+  type AdminSummary,
+  type ClaimPassInput,
+  type ClaimPassResult,
+  type ManualOverrideInput,
+  type ManualOverrideResult,
   type PassRecord,
+  type RejectScanInput,
+  type RejectScanResult,
+  type RevokePassInput,
 } from './passes/repo.js';
 import { generateQrDataUrl } from './qr/qrImage.js';
-import { signPassToken, verifyPassToken } from './qr/sign.js';
+import { signPassToken, verifyPassToken, type VerifyPassTokenResult } from './qr/sign.js';
 
 const MAX_BODY_BYTES = 64 * 1024;
 const BASIC_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ALLOWED_HTML_FILES = new Set(['pass.html', 'scan.html', 'admin.html']);
 
 const CANDIDATE_PUBLIC_DIRS = [
   fileURLToPath(new URL('../public', import.meta.url)),
@@ -27,8 +39,15 @@ const CANDIDATE_PUBLIC_DIRS = [
 
 export interface ServerDeps {
   findPassByRegAndEvent?: (regNumber: string, eventCode?: string) => Promise<PassRecord | null>;
+  getPassByRegNumber?: (regNumber: string) => Promise<PassRecord | null>;
   signToken?: (passId: string) => string;
+  verifyToken?: (token: string) => VerifyPassTokenResult;
   renderQrDataUrl?: (token: string) => Promise<string>;
+  claimPassAtomic?: (input: ClaimPassInput) => Promise<ClaimPassResult>;
+  rejectScanAtomic?: (input: RejectScanInput) => Promise<RejectScanResult>;
+  revokePass?: (input: RevokePassInput) => Promise<PassRecord>;
+  getAdminSummary?: () => Promise<AdminSummary>;
+  manualCheckInOverride?: (input: ManualOverrideInput) => Promise<ManualOverrideResult>;
 }
 
 export interface EntryWindowStatus {
@@ -99,14 +118,18 @@ function sendJson(res: ServerResponse, statusCode: number, payload: unknown): vo
   res.end(body);
 }
 
-function servePassHtml(res: ServerResponse): void {
-  const publicDir = CANDIDATE_PUBLIC_DIRS.find((dir) => existsSync(path.join(dir, 'pass.html')));
+function serveStaticHtml(res: ServerResponse, fileName: string): void {
+  if (!ALLOWED_HTML_FILES.has(fileName)) {
+    throw new HttpError(404, 'NOT_FOUND', 'Page not found.');
+  }
+
+  const publicDir = CANDIDATE_PUBLIC_DIRS.find((dir) => existsSync(path.join(dir, fileName)));
   if (!publicDir) {
-    throw new HttpError(404, 'NOT_FOUND', 'Pass download page is unavailable.');
+    throw new HttpError(404, 'NOT_FOUND', 'Requested page is unavailable.');
   }
 
   const baseDir = path.resolve(publicDir);
-  const resolved = path.resolve(baseDir, 'pass.html');
+  const resolved = path.resolve(baseDir, fileName);
   if (!resolved.startsWith(`${baseDir}${path.sep}`)) {
     throw new HttpError(403, 'FORBIDDEN', 'Invalid static asset path.');
   }
@@ -118,6 +141,17 @@ function servePassHtml(res: ServerResponse): void {
     'Cache-Control': 'no-store',
   });
   res.end(html);
+}
+
+function getAdminOverrideToken(): string {
+  return process.env.ADMIN_OVERRIDE_TOKEN?.trim() ?? '';
+}
+
+function tokensMatch(expected: string, provided: string): boolean {
+  const a = Buffer.from(expected, 'utf8');
+  const b = Buffer.from(provided, 'utf8');
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
 }
 
 class HttpError extends Error {
@@ -193,7 +227,17 @@ async function handleRequest(
   const pathname = url.pathname;
 
   if (method === 'GET' && pathname === '/pass') {
-    servePassHtml(res);
+    serveStaticHtml(res, 'pass.html');
+    return;
+  }
+
+  if (method === 'GET' && pathname === '/scan') {
+    serveStaticHtml(res, 'scan.html');
+    return;
+  }
+
+  if (method === 'GET' && pathname === '/admin') {
+    serveStaticHtml(res, 'admin.html');
     return;
   }
 
@@ -240,13 +284,83 @@ async function handleRequest(
     return;
   }
 
+  if (method === 'GET' && pathname === '/api/admin/summary') {
+    const loadSummary = deps.getAdminSummary ?? getAdminSummary;
+    const summary = await loadSummary();
+    sendJson(res, 200, {
+      ...summary,
+      entry_window: getEntryWindowStatus(),
+      entry_window_enforced: isEntryWindowEnforced(),
+      override_enabled: getAdminOverrideToken().length > 0,
+    });
+    return;
+  }
+
+  if (method === 'POST' && pathname === '/api/admin/override') {
+    const expectedToken = getAdminOverrideToken();
+    if (!expectedToken) {
+      throw new HttpError(
+        403,
+        'OVERRIDE_DISABLED',
+        'Manual check-in override is disabled (set ADMIN_OVERRIDE_TOKEN to enable).',
+      );
+    }
+
+    const providedHeader = req.headers['x-admin-token'];
+    const providedToken = Array.isArray(providedHeader)
+      ? (providedHeader[0] ?? '').trim()
+      : (providedHeader ?? '').trim();
+    if (!providedToken || !tokensMatch(expectedToken, providedToken)) {
+      throw new HttpError(401, 'UNAUTHORIZED', 'Invalid or missing x-admin-token header.');
+    }
+
+    const body = await readJsonBody(req);
+    const passId = requireString(body, 'pass_id');
+    const reason = requireString(body, 'reason');
+    let laneId = 'HELP_DESK';
+    if (body.lane_id !== undefined) {
+      if (typeof body.lane_id !== 'string' || body.lane_id.trim().length === 0) {
+        throw new HttpError(
+          400,
+          'INVALID_FIELD',
+          'Field "lane_id" must be a non-empty string when provided.',
+        );
+      }
+      laneId = body.lane_id.trim();
+    }
+    const scanId =
+      typeof body.scan_id === 'string' && body.scan_id.trim().length > 0
+        ? body.scan_id.trim()
+        : `OVERRIDE-${Date.now()}`;
+
+    const runOverride = deps.manualCheckInOverride ?? manualCheckInOverride;
+    const result = await runOverride({ passId, laneId, scanId, reason });
+    if (!result.granted) {
+      sendJson(res, result.reason === 'REVOKED' ? 403 : 409, {
+        outcome: result.reason,
+        pass: formatPassSummary(result.pass),
+      });
+      return;
+    }
+
+    sendJson(res, 200, {
+      outcome: 'GRANTED',
+      override: true,
+      scan_id: result.scanId,
+      lane_id: result.laneId,
+      pass: formatPassSummary(result.pass),
+    });
+    return;
+  }
+
   if (method === 'GET' && pathname === '/api/passes/lookup') {
     const regNumber = url.searchParams.get('reg_number')?.trim();
     if (!regNumber) {
       throw new HttpError(400, 'MISSING_QUERY_PARAM', 'Query parameter "reg_number" is required.');
     }
 
-    const pass = await getPassByRegNumber(regNumber);
+    const lookupPass = deps.getPassByRegNumber ?? getPassByRegNumber;
+    const pass = await lookupPass(regNumber);
     if (!pass) {
       throw new HttpError(404, 'PASS_NOT_FOUND', `No pass found for reg_number=${regNumber}`);
     }
@@ -312,7 +426,8 @@ async function handleRequest(
       return;
     }
 
-    const verified = verifyPassToken(token);
+    const verifyToken = deps.verifyToken ?? ((t: string) => verifyPassToken(t));
+    const verified = verifyToken(token);
     if (!verified.valid) {
       sendJson(res, 401, {
         outcome: 'INVALID_QR',
@@ -321,7 +436,8 @@ async function handleRequest(
       return;
     }
 
-    const claim = await claimPassAtomic({
+    const claimPass = deps.claimPassAtomic ?? claimPassAtomic;
+    const claim = await claimPass({
       passId: verified.passId,
       laneId,
       scanId,
@@ -350,7 +466,8 @@ async function handleRequest(
     const laneId = requireString(body, 'lane_id');
     const reason = requireString(body, 'reason');
 
-    const result = await rejectScanAtomic({ passId, scanId, laneId, reason });
+    const rejectScan = deps.rejectScanAtomic ?? rejectScanAtomic;
+    const result = await rejectScan({ passId, scanId, laneId, reason });
     if (!result.rejected) {
       sendJson(res, 409, {
         rejected: false,
@@ -391,7 +508,8 @@ async function handleRequest(
       laneId = body.lane_id.trim();
     }
 
-    const pass = await revokePass({ passId, reason, laneId });
+    const doRevoke = deps.revokePass ?? revokePass;
+    const pass = await doRevoke({ passId, reason, laneId });
     sendJson(res, 200, {
       revoked: true,
       pass: formatPassSummary(pass),
@@ -438,7 +556,7 @@ if (isMainModule()) {
   const server = createAppServer();
 
   server.listen(port, host, () => {
-    console.log(`VITOPIA-QR Phase 1 API listening on http://${host}:${port}`);
+    console.log(`VITOPIA-QR API listening on http://${host}:${port}`);
   });
 
   const shutdown = (signal: string) => {

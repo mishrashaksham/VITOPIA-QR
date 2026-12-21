@@ -404,3 +404,126 @@ export async function listPassesNeedingEmail(limit?: number): Promise<PassRecord
   );
   return res.rows;
 }
+
+export interface LaneSummaryRow {
+  lane_id: string;
+  granted_count: number;
+  rejected_count: number;
+}
+
+export interface AdminSummary {
+  total_passes: number;
+  used_count: number;
+  revoked_count: number;
+  remaining_count: number;
+  lanes: LaneSummaryRow[];
+}
+
+export async function getAdminSummary(): Promise<AdminSummary> {
+  const totalsRes = await query<{
+    total_passes: number;
+    used_count: number;
+    revoked_count: number;
+    remaining_count: number;
+  }>(
+    `SELECT
+       COUNT(*)::int AS total_passes,
+       COUNT(*) FILTER (WHERE used = TRUE)::int AS used_count,
+       COUNT(*) FILTER (WHERE revoked = TRUE)::int AS revoked_count,
+       COUNT(*) FILTER (WHERE used = FALSE AND revoked = FALSE)::int AS remaining_count
+     FROM passes`,
+  );
+
+  const lanesRes = await query<LaneSummaryRow>(
+    `SELECT
+       lane_id,
+       COUNT(*) FILTER (WHERE action = 'GRANTED')::int AS granted_count,
+       COUNT(*) FILTER (WHERE action = 'REJECTED')::int AS rejected_count
+     FROM scan_logs
+     WHERE action IN ('GRANTED', 'REJECTED')
+     GROUP BY lane_id
+     ORDER BY lane_id ASC`,
+  );
+
+  const totals = totalsRes.rows[0] ?? {
+    total_passes: 0,
+    used_count: 0,
+    revoked_count: 0,
+    remaining_count: 0,
+  };
+
+  return {
+    total_passes: totals.total_passes,
+    used_count: totals.used_count,
+    revoked_count: totals.revoked_count,
+    remaining_count: totals.remaining_count,
+    lanes: lanesRes.rows,
+  };
+}
+
+export interface ManualOverrideInput {
+  passId: string;
+  laneId: string;
+  scanId: string;
+  reason: string;
+}
+
+export type ManualOverrideResult =
+  | { granted: true; pass: PassRecord; scanId: string; laneId: string }
+  | { granted: false; reason: 'ALREADY_USED' | 'REVOKED'; pass: PassRecord };
+
+export async function manualCheckInOverride(
+  input: ManualOverrideInput,
+): Promise<ManualOverrideResult> {
+  const { passId, laneId, scanId, reason } = input;
+  if (!passId || !laneId || !scanId || !reason?.trim()) {
+    throw new Error('passId, laneId, scanId, and reason are required.');
+  }
+
+  return withTransaction(async (client) => {
+    const claim = await query<PassRecord>(
+      `UPDATE passes
+       SET used = TRUE,
+           used_at = NOW(),
+           used_lane = $2,
+           last_scan_id = $3
+       WHERE pass_id = $1
+         AND used = FALSE
+         AND revoked = FALSE
+       RETURNING ${PASS_COLUMNS}`,
+      [passId, laneId, scanId],
+      client,
+    );
+
+    if (claim.rowCount === 1 && claim.rows[0]) {
+      await insertScanLog(client, {
+        passId,
+        scanId,
+        laneId,
+        action: 'GRANTED',
+        reason: `[ADMIN_OVERRIDE] ${reason.trim()}`,
+      });
+      return { granted: true, pass: claim.rows[0], scanId, laneId };
+    }
+
+    const currentRes = await query<PassRecord>(
+      `SELECT ${PASS_COLUMNS}
+       FROM passes
+       WHERE pass_id = $1
+       FOR UPDATE`,
+      [passId],
+      client,
+    );
+
+    const current = currentRes.rows[0];
+    if (!current) {
+      throw new PassNotFoundError(passId);
+    }
+
+    if (current.revoked) {
+      return { granted: false, reason: 'REVOKED', pass: current };
+    }
+
+    return { granted: false, reason: 'ALREADY_USED', pass: current };
+  });
+}

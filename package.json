@@ -17,7 +17,7 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "node --env-file-if-exists=.env dist/src/server.js",
-    "test": "tsx --env-file-if-exists=.env --test tests/phase1.test.ts tests/phase2.test.ts"
+    "test": "tsx --env-file-if-exists=.env --test tests/phase1.test.ts tests/phase2.test.ts tests/phase3.test.ts"
   },
   "dependencies": {
     "nodemailer": "^6.10.0",
