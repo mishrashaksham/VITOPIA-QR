@@ -1,0 +1,368 @@
+import { createServer, type IncomingMessage, type ServerResponse, type Server } from 'node:http';
+import { pathToFileURL } from 'node:url';
+import { closePool, query } from './db/pool.js';
+import { issueAndEmailPass } from './mail/vitapMailer.js';
+import {
+  PassNotFoundError,
+  RejectedScanReplayError,
+  claimPassAtomic,
+  getPassByRegNumber,
+  rejectScanAtomic,
+  revokePass,
+  type PassRecord,
+} from './passes/repo.js';
+import { verifyPassToken } from './qr/sign.js';
+
+const MAX_BODY_BYTES = 64 * 1024;
+const BASIC_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export interface EntryWindowStatus {
+  open: boolean;
+  timeLocal: string;
+  timeZone: string;
+  windowStart: string;
+  windowEnd: string;
+}
+
+function parseMinutes(hhmm: string, fallback: number): number {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(hhmm.trim());
+  if (!match) return fallback;
+  return Number(match[1]) * 60 + Number(match[2]);
+}
+
+function formatTimeInZone(date: Date, timeZone: string): { hhmm: string; minutes: number } {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date);
+
+  const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? '0');
+  const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? '0');
+  return {
+    hhmm: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`,
+    minutes: hour * 60 + minute,
+  };
+}
+
+/**
+ * Single-day entry window check in Asia/Kolkata (default 19:00 inclusive to 21:00 exclusive).
+ * Intentionally contains no 9 AM-9 AM rollover logic.
+ */
+export function getEntryWindowStatus(now: Date = new Date()): EntryWindowStatus {
+  const timeZone = process.env.ENTRY_WINDOW_TZ?.trim() || 'Asia/Kolkata';
+  const windowStart = process.env.ENTRY_WINDOW_START?.trim() || '19:00';
+  const windowEnd = process.env.ENTRY_WINDOW_END?.trim() || '21:00';
+
+  const startMinutes = parseMinutes(windowStart, 19 * 60);
+  const endMinutes = parseMinutes(windowEnd, 21 * 60);
+  const current = formatTimeInZone(now, timeZone);
+
+  return {
+    open: current.minutes >= startMinutes && current.minutes < endMinutes,
+    timeLocal: current.hhmm,
+    timeZone,
+    windowStart,
+    windowEnd,
+  };
+}
+
+function isEntryWindowEnforced(): boolean {
+  const raw = process.env.ENFORCE_ENTRY_WINDOW?.trim().toLowerCase();
+  if (!raw) return true;
+  return raw !== 'false' && raw !== '0';
+}
+
+function sendJson(res: ServerResponse, statusCode: number, payload: unknown): void {
+  const body = JSON.stringify(payload);
+  res.writeHead(statusCode, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Length': Buffer.byteLength(body),
+    'Cache-Control': 'no-store',
+  });
+  res.end(body);
+}
+
+class HttpError extends Error {
+  constructor(
+    public readonly statusCode: number,
+    public readonly code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+async function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
+  const chunks: Buffer[] = [];
+  let total = 0;
+
+  for await (const chunk of req) {
+    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    total += buf.length;
+    if (total > MAX_BODY_BYTES) {
+      throw new HttpError(413, 'PAYLOAD_TOO_LARGE', 'Request body exceeds 64 KB limit.');
+    }
+    chunks.push(buf);
+  }
+
+  if (chunks.length === 0) {
+    return {};
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new HttpError(400, 'INVALID_JSON', 'Request body must be a JSON object.');
+    }
+    return parsed as Record<string, unknown>;
+  } catch (err) {
+    if (err instanceof HttpError) throw err;
+    throw new HttpError(400, 'INVALID_JSON', 'Request body must be valid JSON.');
+  }
+}
+
+function requireString(body: Record<string, unknown>, key: string): string {
+  const value = body[key];
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    throw new HttpError(400, 'MISSING_FIELD', `Field "${key}" is required.`);
+  }
+  return value.trim();
+}
+
+function formatPassSummary(pass: PassRecord) {
+  return {
+    pass_id: pass.pass_id,
+    reg_number: pass.reg_number,
+    holder_name: pass.holder_name,
+    event_code: pass.event_code,
+    used: pass.used,
+    revoked: pass.revoked,
+    used_at: pass.used_at,
+    used_lane: pass.used_lane,
+    last_scan_id: pass.last_scan_id,
+    email_status: pass.email_status,
+    created_at: pass.created_at,
+  };
+}
+
+async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const method = req.method ?? 'GET';
+  const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
+  const pathname = url.pathname;
+
+  if (method === 'GET' && pathname === '/health') {
+    const windowStatus = getEntryWindowStatus();
+    try {
+      await query('SELECT 1');
+      sendJson(res, 200, {
+        status: 'ok',
+        db: 'up',
+        entry_window: windowStatus,
+        entry_window_enforced: isEntryWindowEnforced(),
+      });
+    } catch {
+      sendJson(res, 503, {
+        status: 'degraded',
+        db: 'down',
+        entry_window: windowStatus,
+      });
+    }
+    return;
+  }
+
+  if (method === 'POST' && pathname === '/api/passes/issue') {
+    const body = await readJsonBody(req);
+    const email = requireString(body, 'email');
+    if (!BASIC_EMAIL_REGEX.test(email)) {
+      throw new HttpError(400, 'INVALID_EMAIL', 'Field "email" must be a valid email address.');
+    }
+
+    const result = await issueAndEmailPass({
+      regNumber: requireString(body, 'reg_number'),
+      holderName: requireString(body, 'holder_name'),
+      email,
+      eventCode: requireString(body, 'event_code'),
+    });
+
+    sendJson(res, 201, {
+      pass: formatPassSummary(result.pass),
+      email_status: result.emailStatus,
+      ...(result.messageId ? { message_id: result.messageId } : {}),
+      ...(result.error ? { email_error: result.error } : {}),
+    });
+    return;
+  }
+
+  if (method === 'GET' && pathname === '/api/passes/lookup') {
+    const regNumber = url.searchParams.get('reg_number')?.trim();
+    if (!regNumber) {
+      throw new HttpError(400, 'MISSING_QUERY_PARAM', 'Query parameter "reg_number" is required.');
+    }
+
+    const pass = await getPassByRegNumber(regNumber);
+    if (!pass) {
+      throw new HttpError(404, 'PASS_NOT_FOUND', `No pass found for reg_number=${regNumber}`);
+    }
+
+    sendJson(res, 200, { pass: formatPassSummary(pass) });
+    return;
+  }
+
+  if (method === 'POST' && pathname === '/api/scans/verify') {
+    const body = await readJsonBody(req);
+    const token = requireString(body, 'token');
+    const laneId = requireString(body, 'lane_id');
+    const scanId = requireString(body, 'scan_id');
+
+    const windowStatus = getEntryWindowStatus();
+    if (isEntryWindowEnforced() && !windowStatus.open) {
+      sendJson(res, 403, {
+        outcome: 'OUTSIDE_WINDOW',
+        message: `Entry allowed only between ${windowStatus.windowStart} and ${windowStatus.windowEnd} ${windowStatus.timeZone}.`,
+        entry_window: windowStatus,
+      });
+      return;
+    }
+
+    const verified = verifyPassToken(token);
+    if (!verified.valid) {
+      sendJson(res, 401, {
+        outcome: 'INVALID_QR',
+        reason: verified.reason,
+      });
+      return;
+    }
+
+    const claim = await claimPassAtomic({
+      passId: verified.passId,
+      laneId,
+      scanId,
+    });
+
+    const statusByOutcome = {
+      GRANTED: 200,
+      RETRY: 200,
+      ALREADY_USED: 409,
+      REVOKED: 403,
+    } as const;
+
+    sendJson(res, statusByOutcome[claim.outcome], {
+      outcome: claim.outcome,
+      scan_id: claim.scanId,
+      lane_id: claim.laneId,
+      pass: formatPassSummary(claim.pass),
+    });
+    return;
+  }
+
+  if (method === 'POST' && pathname === '/api/scans/reject') {
+    const body = await readJsonBody(req);
+    const passId = requireString(body, 'pass_id');
+    const scanId = requireString(body, 'scan_id');
+    const laneId = requireString(body, 'lane_id');
+    const reason = requireString(body, 'reason');
+
+    const result = await rejectScanAtomic({ passId, scanId, laneId, reason });
+    if (!result.rejected) {
+      sendJson(res, 409, {
+        rejected: false,
+        reason: result.reason,
+        pass: formatPassSummary(result.pass),
+      });
+      return;
+    }
+
+    sendJson(res, 200, {
+      rejected: true,
+      action: 'REJECTED',
+      pass: formatPassSummary(result.pass),
+    });
+    return;
+  }
+
+  const revokeMatch = /^\/api\/passes\/([^/]+)\/revoke$/.exec(pathname);
+  if (method === 'POST' && revokeMatch && revokeMatch[1]) {
+    let passId: string;
+    try {
+      passId = decodeURIComponent(revokeMatch[1]);
+    } catch {
+      throw new HttpError(400, 'INVALID_PASS_ID', 'Malformed passId in request path.');
+    }
+
+    const body = await readJsonBody(req);
+    const reason = requireString(body, 'reason');
+    let laneId = 'ADMIN';
+    if (body.lane_id !== undefined) {
+      if (typeof body.lane_id !== 'string' || body.lane_id.trim().length === 0) {
+        throw new HttpError(
+          400,
+          'INVALID_FIELD',
+          'Field "lane_id" must be a non-empty string when provided.',
+        );
+      }
+      laneId = body.lane_id.trim();
+    }
+
+    const pass = await revokePass({ passId, reason, laneId });
+    sendJson(res, 200, {
+      revoked: true,
+      pass: formatPassSummary(pass),
+    });
+    return;
+  }
+
+  throw new HttpError(404, 'NOT_FOUND', `Route not found: ${method} ${pathname}`);
+}
+
+export function createAppServer(): Server {
+  return createServer((req, res) => {
+    handleRequest(req, res).catch((err) => {
+      if (err instanceof HttpError) {
+        sendJson(res, err.statusCode, { error: err.code, message: err.message });
+        return;
+      }
+
+      if (err instanceof PassNotFoundError) {
+        sendJson(res, 404, { error: 'PASS_NOT_FOUND', message: err.message });
+        return;
+      }
+
+      if (err instanceof RejectedScanReplayError) {
+        sendJson(res, 409, { error: 'REJECTED_SCAN_REPLAY', message: err.message });
+        return;
+      }
+
+      console.error('Unhandled server error:', err);
+      sendJson(res, 500, { error: 'INTERNAL_ERROR', message: 'Internal server error.' });
+    });
+  });
+}
+
+function isMainModule(): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  return import.meta.url === pathToFileURL(entry).href;
+}
+
+if (isMainModule()) {
+  const host = process.env.HOST?.trim() || '0.0.0.0';
+  const port = Number(process.env.PORT ?? 3000);
+  const server = createAppServer();
+
+  server.listen(port, host, () => {
+    console.log(`VITOPIA-QR Phase 1 API listening on http://${host}:${port}`);
+  });
+
+  const shutdown = (signal: string) => {
+    console.log(`Received ${signal}, shutting down...`);
+    server.close(async () => {
+      await closePool();
+      process.exit(0);
+    });
+  };
+
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+}
