@@ -353,3 +353,54 @@ export async function getPassByRegNumber(regNumber: string): Promise<PassRecord 
 
   return res.rows[0] ?? null;
 }
+
+export async function findPassByRegAndEvent(
+  regNumber: string,
+  eventCode?: string,
+): Promise<PassRecord | null> {
+  const normalizedReg = regNumber.trim().toUpperCase();
+  if (!normalizedReg) {
+    return null;
+  }
+
+  const normalizedEvent = eventCode?.trim().toUpperCase();
+  if (normalizedEvent) {
+    const res = await query<PassRecord>(
+      `SELECT ${PASS_COLUMNS}
+       FROM passes
+       WHERE reg_number = $1
+         AND event_code = $2
+       ORDER BY created_at DESC
+       LIMIT 1`,
+      [normalizedReg, normalizedEvent],
+    );
+    return res.rows[0] ?? null;
+  }
+
+  return getPassByRegNumber(normalizedReg);
+}
+
+export async function listPassesNeedingEmail(limit?: number): Promise<PassRecord[]> {
+  if (limit !== undefined) {
+    const safeLimit = Math.max(1, Math.floor(limit));
+    const res = await query<PassRecord>(
+      `SELECT ${PASS_COLUMNS}
+       FROM passes
+       WHERE email_status IN ('FAILED', 'PENDING')
+         AND revoked = FALSE
+       ORDER BY created_at ASC
+       LIMIT $1`,
+      [safeLimit],
+    );
+    return res.rows;
+  }
+
+  const res = await query<PassRecord>(
+    `SELECT ${PASS_COLUMNS}
+     FROM passes
+     WHERE email_status IN ('FAILED', 'PENDING')
+       AND revoked = FALSE
+     ORDER BY created_at ASC`,
+  );
+  return res.rows;
+}

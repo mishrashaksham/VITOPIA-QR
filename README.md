@@ -1,4 +1,4 @@
-# VITOPIA-QR — Phase 1 Backend Prototype
+# VITOPIA-QR — Phase 1 & Phase 2 Backend Prototype
 
 Node.js (TypeScript) + PostgreSQL backend prototype for the 3-lane LAN check-in flow.
 
@@ -68,13 +68,55 @@ npm test
 TEST_DATABASE_URL="postgres://vitopia:change_me@127.0.0.1:5432/vitopia_qr_test" npm test
 ```
 
+## Phase 2 Operations
+
+### Batch import passes (CSV or JSON)
+
+Expected columns/fields: `reg_number`, `holder_name`, `email`, `event_code`.
+
+```bash
+# Validate file only (no DB writes, no emails)
+npm run import:passes -- ./exports/registrations.csv --dry-run
+
+# Commit passes to DB with email_status='PENDING' (send emails later)
+npm run import:passes -- ./exports/registrations.csv --skip-email
+
+# Full DB-first import + bounded-concurrency email dispatch (default BATCH_EMAIL_CONCURRENCY=2)
+npm run import:passes -- ./exports/registrations.json --concurrency 2
+
+# Allow inserting a duplicate (reg_number, event_code)
+npm run import:passes -- ./exports/registrations.csv --allow-duplicate
+```
+
+### Retry failed or pending emails
+
+```bash
+# Inspect candidate passes without sending emails
+npm run retry:emails -- --dry-run
+
+# Retry up to 50 FAILED/PENDING non-revoked passes
+npm run retry:emails -- --limit 50
+```
+
+### Student lost-pass re-download
+
+With the server running on the LAN laptop (`HOST=0.0.0.0`), students can open:
+
+```text
+http://<laptop-ip>:3000/pass
+```
+
+Enter a Registration Number to view and save/download the QR pass (revoked passes are blocked with `403`, and `email` / signing keys are never returned).
+
 ## API Endpoints
 
 | Method | Path | Body / Query | Notes |
 | --- | --- | --- | --- |
 | `GET` | `/health` | — | DB ping + current IST entry window status |
+| `GET` | `/pass` | — | Minimal mobile-friendly lost-pass re-download page (`public/pass.html`) |
 | `POST` | `/api/passes/issue` | `{ reg_number, holder_name, email, event_code }` | DB-first commit, then ES256 QR email (`SENT` / `FAILED`) |
 | `GET` | `/api/passes/lookup?reg_number=...` | Query `reg_number` | Returns latest pass summary (`404` if not found) |
+| `GET` | `/api/passes/download?reg_number=...` | Query `reg_number` (optional `event_code`) | Returns pass + `qr_data_url` (no `email`; `403` if revoked, `404` if missing) |
 | `POST` | `/api/scans/verify` | `{ token, lane_id, scan_id }` | Checks window + ES256 sig + atomic claim (`GRANTED` / `RETRY` / `ALREADY_USED` / `REVOKED`) |
 | `POST` | `/api/scans/reject` | `{ pass_id, scan_id, lane_id, reason }` | Rolls back `used=false` only if `last_scan_id` matches |
 | `POST` | `/api/passes/:passId/revoke` | `{ reason, lane_id? }` | Marks pass `revoked=true` and logs `REVOKED` |

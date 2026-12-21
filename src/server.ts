@@ -1,20 +1,35 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse, type Server } from 'node:http';
-import { pathToFileURL } from 'node:url';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { closePool, query } from './db/pool.js';
 import { issueAndEmailPass } from './mail/vitapMailer.js';
 import {
   PassNotFoundError,
   RejectedScanReplayError,
   claimPassAtomic,
+  findPassByRegAndEvent,
   getPassByRegNumber,
   rejectScanAtomic,
   revokePass,
   type PassRecord,
 } from './passes/repo.js';
-import { verifyPassToken } from './qr/sign.js';
+import { generateQrDataUrl } from './qr/qrImage.js';
+import { signPassToken, verifyPassToken } from './qr/sign.js';
 
 const MAX_BODY_BYTES = 64 * 1024;
 const BASIC_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const CANDIDATE_PUBLIC_DIRS = [
+  fileURLToPath(new URL('../public', import.meta.url)),
+  fileURLToPath(new URL('../../public', import.meta.url)),
+];
+
+export interface ServerDeps {
+  findPassByRegAndEvent?: (regNumber: string, eventCode?: string) => Promise<PassRecord | null>;
+  signToken?: (passId: string) => string;
+  renderQrDataUrl?: (token: string) => Promise<string>;
+}
 
 export interface EntryWindowStatus {
   open: boolean;
@@ -84,6 +99,27 @@ function sendJson(res: ServerResponse, statusCode: number, payload: unknown): vo
   res.end(body);
 }
 
+function servePassHtml(res: ServerResponse): void {
+  const publicDir = CANDIDATE_PUBLIC_DIRS.find((dir) => existsSync(path.join(dir, 'pass.html')));
+  if (!publicDir) {
+    throw new HttpError(404, 'NOT_FOUND', 'Pass download page is unavailable.');
+  }
+
+  const baseDir = path.resolve(publicDir);
+  const resolved = path.resolve(baseDir, 'pass.html');
+  if (!resolved.startsWith(`${baseDir}${path.sep}`)) {
+    throw new HttpError(403, 'FORBIDDEN', 'Invalid static asset path.');
+  }
+
+  const html = readFileSync(resolved, 'utf8');
+  res.writeHead(200, {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Content-Length': Buffer.byteLength(html),
+    'Cache-Control': 'no-store',
+  });
+  res.end(html);
+}
+
 class HttpError extends Error {
   constructor(
     public readonly statusCode: number,
@@ -147,10 +183,19 @@ function formatPassSummary(pass: PassRecord) {
   };
 }
 
-async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
+async function handleRequest(
+  req: IncomingMessage,
+  res: ServerResponse,
+  deps: ServerDeps = {},
+): Promise<void> {
   const method = req.method ?? 'GET';
   const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
   const pathname = url.pathname;
+
+  if (method === 'GET' && pathname === '/pass') {
+    servePassHtml(res);
+    return;
+  }
 
   if (method === 'GET' && pathname === '/health') {
     const windowStatus = getEntryWindowStatus();
@@ -207,6 +252,47 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise
     }
 
     sendJson(res, 200, { pass: formatPassSummary(pass) });
+    return;
+  }
+
+  if (method === 'GET' && pathname === '/api/passes/download') {
+    const regNumber = url.searchParams.get('reg_number')?.trim();
+    if (!regNumber) {
+      throw new HttpError(400, 'MISSING_QUERY_PARAM', 'Query parameter "reg_number" is required.');
+    }
+
+    const eventCode = url.searchParams.get('event_code')?.trim() || undefined;
+    const findPass = deps.findPassByRegAndEvent ?? findPassByRegAndEvent;
+    const signToken = deps.signToken ?? ((id: string) => signPassToken(id));
+    const renderQrDataUrl = deps.renderQrDataUrl ?? generateQrDataUrl;
+
+    const pass = await findPass(regNumber, eventCode);
+    if (!pass) {
+      throw new HttpError(404, 'PASS_NOT_FOUND', `No pass found for reg_number=${regNumber}`);
+    }
+
+    if (pass.revoked) {
+      sendJson(res, 403, {
+        error: 'PASS_REVOKED',
+        message: 'This pass has been revoked and cannot be downloaded.',
+      });
+      return;
+    }
+
+    const token = signToken(pass.pass_id);
+    const qrDataUrl = await renderQrDataUrl(token);
+
+    // Intentionally excludes email and any signing keys.
+    sendJson(res, 200, {
+      pass_id: pass.pass_id,
+      reg_number: pass.reg_number,
+      holder_name: pass.holder_name,
+      event_code: pass.event_code,
+      used: pass.used,
+      revoked: pass.revoked,
+      email_status: pass.email_status,
+      qr_data_url: qrDataUrl,
+    });
     return;
   }
 
@@ -316,9 +402,9 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise
   throw new HttpError(404, 'NOT_FOUND', `Route not found: ${method} ${pathname}`);
 }
 
-export function createAppServer(): Server {
+export function createAppServer(deps: ServerDeps = {}): Server {
   return createServer((req, res) => {
-    handleRequest(req, res).catch((err) => {
+    handleRequest(req, res, deps).catch((err) => {
       if (err instanceof HttpError) {
         sendJson(res, err.statusCode, { error: err.code, message: err.message });
         return;

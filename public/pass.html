@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VITOPIA-QR — Get Your Pass</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f6f9;
+        --card: #ffffff;
+        --text: #141b24;
+        --muted: #526071;
+        --border: #d7dee8;
+        --primary: #1a56db;
+        --primary-hover: #1444b0;
+        --ok-bg: #e6f6ec;
+        --ok-text: #14532d;
+        --warn-bg: #fef3c7;
+        --warn-text: #92400e;
+        --err-bg: #fee2e2;
+        --err-text: #991b1b;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f141b;
+          --card: #18202c;
+          --text: #f1f5f9;
+          --muted: #9aa7b8;
+          --border: #2c384a;
+          --primary: #3b82f6;
+          --primary-hover: #2563eb;
+          --ok-bg: #11301f;
+          --ok-text: #86efac;
+          --warn-bg: #3b2a08;
+          --warn-text: #fcd34d;
+          --err-bg: #3a1414;
+          --err-text: #fca5a5;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 1.5rem 1rem 3rem;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 420px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      }
+
+      h1 {
+        margin: 0 0 0.25rem;
+        font-size: 1.4rem;
+      }
+
+      .subtitle {
+        margin: 0 0 1.25rem;
+        font-size: 0.92rem;
+        color: var(--muted);
+      }
+
+      label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 0.35rem;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 0.75rem 0.85rem;
+        font-size: 1rem;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: transparent;
+        color: var(--text);
+        margin-bottom: 0.9rem;
+        text-transform: uppercase;
+      }
+
+      button,
+      .download-btn {
+        width: 100%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.8rem 1rem;
+        font-size: 1rem;
+        font-weight: 600;
+        border: none;
+        border-radius: 10px;
+        background: var(--primary);
+        color: #fff;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      button:hover,
+      .download-btn:hover {
+        background: var(--primary-hover);
+      }
+
+      button:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+
+      .alert {
+        margin-top: 1rem;
+        padding: 0.75rem 0.9rem;
+        border-radius: 10px;
+        font-size: 0.9rem;
+      }
+
+      .alert.error {
+        background: var(--err-bg);
+        color: var(--err-text);
+      }
+
+      .alert.tip {
+        background: var(--warn-bg);
+        color: var(--warn-text);
+        text-align: center;
+        font-weight: 600;
+      }
+
+      .pass-result {
+        margin-top: 1.5rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border);
+        text-align: center;
+      }
+
+      .qr-frame {
+        display: inline-block;
+        background: #ffffff;
+        padding: 0.75rem;
+        border-radius: 12px;
+        border: 1px solid #d7dee8;
+        margin-bottom: 1rem;
+      }
+
+      .qr-frame img {
+        display: block;
+        width: 240px;
+        height: 240px;
+      }
+
+      .meta {
+        margin: 0.25rem 0;
+        font-size: 0.95rem;
+      }
+
+      .holder-name {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin: 0 0 0.25rem;
+      }
+
+      .badge {
+        display: inline-block;
+        margin: 0.5rem 0 0.75rem;
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+
+      .badge.ready {
+        background: var(--ok-bg);
+        color: var(--ok-text);
+      }
+
+      .badge.used {
+        background: var(--warn-bg);
+        color: var(--warn-text);
+      }
+
+      .download-btn {
+        margin-top: 0.9rem;
+      }
+
+      .footnote {
+        margin-top: 0.85rem;
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>VITOPIA Entry Pass</h1>
+      <p class="subtitle">Re-download your QR pass for single entry (7:00 PM &ndash; 9:00 PM IST).</p>
+
+      <form id="lookup-form" novalidate>
+        <label for="reg-number">Registration Number</label>
+        <input
+          id="reg-number"
+          name="reg_number"
+          type="text"
+          autocomplete="off"
+          placeholder="e.g. 22BCE0001"
+          required
+        />
+        <button id="submit-btn" type="submit">Get My QR Pass</button>
+      </form>
+
+      <div id="error-box" class="alert error" role="alert" hidden></div>
+
+      <section id="pass-result" class="pass-result" aria-live="polite" hidden>
+        <div class="qr-frame">
+          <img id="qr-img" alt="VITOPIA Entry QR Code" />
+        </div>
+        <p id="holder-name" class="holder-name"></p>
+        <p id="reg-display" class="meta"></p>
+        <p id="event-display" class="meta"></p>
+        <div id="status-badge" class="badge ready"></div>
+
+        <div class="alert tip">Save / Screenshot this QR before reaching the gate.</div>
+
+        <a id="download-link" class="download-btn" download="vitopia-pass.png">
+          Download QR (PNG)
+        </a>
+
+        <p class="footnote">
+          Single entry only (no re-entry). Carry your college ID card for verification.
+        </p>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById('lookup-form');
+      const regInput = document.getElementById('reg-number');
+      const submitBtn = document.getElementById('submit-btn');
+      const errorBox = document.getElementById('error-box');
+      const passResult = document.getElementById('pass-result');
+      const qrImg = document.getElementById('qr-img');
+      const holderName = document.getElementById('holder-name');
+      const regDisplay = document.getElementById('reg-display');
+      const eventDisplay = document.getElementById('event-display');
+      const statusBadge = document.getElementById('status-badge');
+      const downloadLink = document.getElementById('download-link');
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.hidden = false;
+        passResult.hidden = true;
+      }
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        errorBox.hidden = true;
+        passResult.hidden = true;
+
+        const regNumber = regInput.value.trim().toUpperCase();
+        if (!regNumber) {
+          showError('Please enter your Registration Number.');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Looking up...';
+
+        try {
+          const res = await fetch(
+            '/api/passes/download?reg_number=' + encodeURIComponent(regNumber),
+            { headers: { Accept: 'application/json' } }
+          );
+          const data = await res.json().catch(() => ({}));
+
+          if (!res.ok) {
+            if (res.status === 404) {
+              showError('No pass found for ' + regNumber + '. Check the registration number and try again.');
+            } else if (res.status === 403) {
+              showError('This pass has been revoked. Please contact the event desk.');
+            } else {
+              showError(data.message || 'Unable to fetch pass right now. Please try again.');
+            }
+            return;
+          }
+
+          qrImg.src = data.qr_data_url;
+          holderName.textContent = data.holder_name;
+          regDisplay.textContent = 'Reg No: ' + data.reg_number;
+          eventDisplay.textContent = 'Event: ' + data.event_code;
+
+          if (data.used) {
+            statusBadge.textContent = 'Already Used';
+            statusBadge.className = 'badge used';
+          } else {
+            statusBadge.textContent = 'Valid • Ready for Entry';
+            statusBadge.className = 'badge ready';
+          }
+
+          downloadLink.href = data.qr_data_url;
+          downloadLink.download = 'vitopia-pass-' + data.reg_number + '.png';
+          passResult.hidden = false;
+        } catch {
+          showError('Network error. Make sure you are connected to the event LAN.');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Get My QR Pass';
+        }
+      });
+    </script>
+  </body>
+</html>
