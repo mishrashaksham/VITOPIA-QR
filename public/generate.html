@@ -563,8 +563,10 @@
             return;
           }
 
-          const regVal = typeof regNumber !== "undefined" ? regNumber : regInput.value.trim();
-      const evtVal = typeof eventCode !== "undefined" ? eventCode : eventInput.value.trim();
+          const formEl = document.querySelector("form");
+      const fd = formEl ? new FormData(formEl) : null;
+      const regVal = String((fd && (fd.get("reg_number") || fd.get("regNumber"))) || (document.querySelector("[name=reg_number], #reg_number, #regNumber") || {}).value || (typeof issuedData !== "undefined" && issuedData && issuedData.reg_number) || "").trim();
+      const evtVal = String((fd && (fd.get("event_code") || fd.get("eventCode"))) || (document.querySelector("[name=event_code], #event_code, #eventCode") || {}).value || (typeof issuedData !== "undefined" && issuedData && issuedData.event_code) || "").trim();
       const dlRes = await fetch("/api/passes/download?reg_number=" + encodeURIComponent(regVal) + "&event_code=" + encodeURIComponent(evtVal));
       const dlData = await dlRes.json();
       if (!dlRes.ok) throw new Error(dlData.error || "Failed to load QR pass");
