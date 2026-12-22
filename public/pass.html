@@ -3,327 +3,2072 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>VITOPIA-QR — Get Your Pass</title>
+    <meta name="theme-color" content="#0d0f17" />
+    <title>VITOPIA '26 — Re-download Pass</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Silkscreen:wght@400;700&family=Space+Mono:wght@400;700&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <style>
       :root {
-        color-scheme: light dark;
-        --bg: #f4f6f9;
-        --card: #ffffff;
-        --text: #141b24;
-        --muted: #526071;
-        --border: #d7dee8;
-        --primary: #1a56db;
-        --primary-hover: #1444b0;
-        --ok-bg: #e6f6ec;
-        --ok-text: #14532d;
-        --warn-bg: #fef3c7;
-        --warn-text: #92400e;
-        --err-bg: #fee2e2;
-        --err-text: #991b1b;
-      }
+        --bg: #0d0f17;
+        --surface: #141724;
+        --surface-2: #1b2032;
+        --ink: #11131a;
+        --paper: #f4f6fa;
+        --paper-2: #e6eaf3;
+        --paper-3: #d7ddeb;
+        --white: #ffffff;
+        --muted: #9ba5ba;
+        --muted-dark: #555d6e;
+        --cobalt: #1f51e8;
+        --cobalt-deep: #14349c;
+        --vermilion: #e83e19;
+        --vermilion-bright: #ff4d27;
+        --rose: #ff3d9a;
+        --cyan: #00c8bc;
+        --amber: #ffb020;
 
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #0f141b;
-          --card: #18202c;
-          --text: #f1f5f9;
-          --muted: #9aa7b8;
-          --border: #2c384a;
-          --primary: #3b82f6;
-          --primary-hover: #2563eb;
-          --ok-bg: #11301f;
-          --ok-text: #86efac;
-          --warn-bg: #3b2a08;
-          --warn-text: #fcd34d;
-          --err-bg: #3a1414;
-          --err-text: #fca5a5;
-        }
+        --poster: "Anton", Impact, sans-serif;
+        --ui: "Syne", system-ui, -apple-system, sans-serif;
+        --serif: "Instrument Serif", Georgia, serif;
+        --mono: "Space Mono", ui-monospace, monospace;
+        --pixel: "Silkscreen", "Space Mono", monospace;
+        --hand: "Caveat", cursive;
       }
 
       * {
         box-sizing: border-box;
       }
 
+      html,
       body {
         margin: 0;
+        padding: 0;
+      }
+
+      body {
         min-height: 100vh;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         background: var(--bg);
-        color: var(--text);
-        display: flex;
-        align-items: flex-start;
-        justify-content: center;
-        padding: 1.5rem 1rem 3rem;
+        color: var(--white);
+        font-family: var(--ui);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
       }
 
-      .card {
+      ::selection {
+        background: var(--vermilion);
+        color: var(--white);
+      }
+
+      a {
+        color: inherit;
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--cyan);
+        outline-offset: 3px;
+      }
+
+      .page {
         width: 100%;
-        max-width: 420px;
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 1.5rem;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 20px 58px;
       }
 
-      h1 {
-        margin: 0 0 0.25rem;
-        font-size: 1.4rem;
+      /* ---------- PRINT MARQUEE STRIP ---------- */
+      .marquee {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        background: #090b11;
+        overflow: hidden;
+        font-family: var(--mono);
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #c8d0e4;
+        padding: 7px 0;
+        white-space: nowrap;
       }
 
-      .subtitle {
-        margin: 0 0 1.25rem;
-        font-size: 0.92rem;
-        color: var(--muted);
+      .marquee-inner {
+        display: inline-flex;
+        gap: 26px;
+        padding-left: 20px;
       }
 
-      label {
+      .marquee-inner em {
+        font-style: normal;
+        color: var(--vermilion-bright);
+      }
+
+      /* ---------- TOP BAR ---------- */
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 18px 0 16px;
+      }
+
+      .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        text-decoration: none;
+        font-family: var(--pixel);
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--white);
+        background: var(--vermilion);
+        border: 2px solid var(--ink);
+        border-radius: 3px;
+        padding: 9px 14px;
+        box-shadow: 3px 3px 0 var(--cobalt);
+        transition: transform 0.14s ease, background 0.14s ease;
+      }
+
+      .back-btn:hover {
+        background: var(--vermilion-bright);
+        transform: translate(-2px, -2px);
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        text-decoration: none;
+        font-family: var(--ui);
+        font-weight: 800;
+        font-size: 16px;
+        letter-spacing: -0.01em;
+        color: var(--white);
+      }
+
+      .brand-mark {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--cobalt);
+        color: var(--white);
+        border: 2px solid var(--white);
+        display: grid;
+        place-items: center;
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: 16px;
+      }
+
+      .desk-tag {
+        font-family: var(--pixel);
+        font-size: 8px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #d4dbf0;
+        border: 1.5px solid rgba(255, 255, 255, 0.2);
+        background: var(--surface);
+        padding: 8px 11px;
+        border-radius: 3px;
+      }
+
+      /* =====================================================
+         Y2K RETRO HANDHELD / ARCADE PASS DISPENSER CONSOLE
+         ===================================================== */
+      .console-wrap {
+        position: relative;
+        margin-top: 2px;
+      }
+
+      .console-body {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+        gap: 18px;
+        padding: 16px;
+        background: linear-gradient(180deg, #252b4a 0%, #1a1f38 48%, #14182c 100%);
+        border: 3px solid var(--ink);
+        border-radius: 22px 22px 28px 28px;
+        box-shadow:
+          inset 0 3px 0 rgba(255, 255, 255, 0.22),
+          inset 0 -5px 0 rgba(0, 0, 0, 0.45),
+          inset 3px 0 0 rgba(255, 255, 255, 0.08),
+          0 10px 0 #090b12,
+          0 20px 44px rgba(0, 0, 0, 0.55);
+      }
+
+      /* Hardware screws */
+      .screw {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 35%, #7c88b5, #2c3354 70%);
+        border: 1.5px solid var(--ink);
+        z-index: 5;
+      }
+
+      .screw::after {
+        content: "";
+        position: absolute;
+        inset: 4px 1.5px;
+        background: var(--ink);
+        transform: rotate(35deg);
+      }
+
+      .sc-tl { top: 10px; left: 10px; }
+      .sc-tr { top: 10px; right: 10px; }
+      .sc-bl { bottom: 10px; left: 10px; }
+      .sc-br { bottom: 10px; right: 10px; }
+
+      /* Top cartridge/handle bar */
+      .console-top-bar {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 2px 10px 6px;
+        border-bottom: 2px solid rgba(0, 0, 0, 0.45);
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12);
+      }
+
+      .console-model {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--pixel);
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #b9c4e8;
+      }
+
+      .led-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--pixel);
+        font-size: 8px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #d7dff7;
+      }
+
+      .led {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .led i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: inline-block;
+        border: 1.5px solid var(--ink);
+        box-shadow: 0 0 8px currentColor;
+      }
+
+      .led.pow i { background: #33ff77; color: #33ff77; }
+      .led.lnk i { background: var(--cyan); color: var(--cyan); }
+
+      /* Left screen/identity panel */
+      .console-left {
+        position: relative;
+        background: #101426;
+        border: 3px solid var(--ink);
+        border-radius: 14px;
+        padding: 18px 20px;
+        box-shadow:
+          inset 0 0 0 2px rgba(255, 255, 255, 0.08),
+          inset 0 10px 24px rgba(0, 0, 0, 0.55);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+        overflow: hidden;
+        background-image:
+          radial-gradient(rgba(120, 150, 255, 0.14) 1px, transparent 1.2px);
+        background-size: 12px 12px;
+      }
+
+      .console-left-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .speech-bubble {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--white);
+        color: var(--ink);
+        border: 2px solid var(--ink);
+        border-radius: 999px 999px 999px 6px;
+        padding: 4px 10px;
+        font-family: var(--pixel);
+        font-size: 7.5px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        box-shadow: 3px 3px 0 var(--vermilion);
+        transform: rotate(-2deg);
+        max-width: 250px;
+      }
+
+      .cart-tag {
+        font-family: var(--pixel);
+        font-size: 8px;
+        color: var(--amber);
+        border: 1.5px solid var(--amber);
+        background: rgba(255, 176, 32, 0.12);
+        padding: 4px 7px;
+        border-radius: 4px;
+        white-space: nowrap;
+      }
+
+      .console-hero-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .mascot-box {
+        width: 84px;
+        height: 84px;
+        flex-shrink: 0;
+        border-radius: 14px;
+        background: var(--cobalt);
+        border: 2.5px solid var(--ink);
+        box-shadow: 4px 4px 0 var(--ink);
+        display: grid;
+        place-items: center;
+        transform: rotate(-3deg);
+      }
+
+      .mascot-box svg {
+        width: 72px;
+        height: 72px;
         display: block;
-        font-size: 0.85rem;
+      }
+
+      .console-title {
+        margin: 0;
+        font-family: var(--poster);
+        font-weight: 400;
+        font-size: clamp(32px, 4vw, 48px);
+        line-height: 0.88;
+        letter-spacing: 0.01em;
+        text-transform: uppercase;
+        color: var(--white);
+        text-shadow: 3px 3px 0 var(--cobalt);
+      }
+
+      .console-title em {
+        display: block;
+        font-family: var(--serif);
+        font-style: italic;
+        font-weight: 400;
+        font-size: 1.04em;
+        text-transform: none;
+        letter-spacing: -0.01em;
+        color: var(--vermilion-bright);
+        text-shadow: 2px 2px 0 var(--ink);
+      }
+
+      .console-sub {
+        margin: 0;
+        max-width: 46ch;
+        font-size: 13px;
+        line-height: 1.48;
+        color: #b8c2de;
         font-weight: 600;
-        margin-bottom: 0.35rem;
+      }
+
+      .console-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+
+      .c-chip {
+        font-family: var(--pixel);
+        font-size: 7.5px;
+        padding: 5px 8px;
+        border: 2px solid var(--ink);
+        background: #222848;
+        color: #dbe2f8;
+        box-shadow: 2px 2px 0 var(--ink);
+      }
+
+      .c-chip.blue { background: var(--cobalt); color: var(--white); }
+      .c-chip.red { background: var(--vermilion); color: var(--white); }
+      .c-chip.cyan { background: var(--cyan); color: var(--ink); }
+
+      /* Right cartridge/dispenser side */
+      .console-right {
+        position: relative;
+        background: #1e2440;
+        border: 3px solid var(--ink);
+        border-radius: 14px;
+        padding: 16px;
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.18),
+          inset 0 -4px 0 rgba(0, 0, 0, 0.45);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      /* Cartridge slot frame around input */
+      .slot-bezel {
+        background: #0b0e1b;
+        border: 3px solid var(--ink);
+        border-radius: 10px;
+        padding: 12px;
+        box-shadow:
+          inset 0 4px 12px rgba(0, 0, 0, 0.7),
+          0 2px 0 rgba(255, 255, 255, 0.14);
+        position: relative;
+      }
+
+      .slot-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+        font-family: var(--pixel);
+        font-size: 8px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #9eb0e6;
+      }
+
+      .slot-head span:last-child {
+        color: #33ff77;
+      }
+
+      .input-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 9px;
+        align-items: stretch;
       }
 
       input[type="text"] {
         width: 100%;
-        padding: 0.75rem 0.85rem;
-        font-size: 1rem;
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        background: transparent;
-        color: var(--text);
-        margin-bottom: 0.9rem;
+        height: 52px;
+        padding: 0 14px;
+        background: #14192e;
+        border: 2.5px solid #46558c;
+        border-radius: 6px;
+        color: #eaf6ff;
+        font-family: var(--pixel);
+        font-size: 13px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        outline: none;
+        box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.55);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      input[type="text"]::placeholder {
+        color: rgba(180, 198, 245, 0.4);
+      }
+
+      input[type="text"]:focus {
+        border-color: var(--cyan);
+        box-shadow:
+          inset 0 3px 8px rgba(0, 0, 0, 0.55),
+          0 0 0 2px rgba(0, 200, 188, 0.35);
+      }
+
+      /* Chunky arcade button */
+      .btn {
+        height: 52px;
+        padding: 0 18px;
+        background: linear-gradient(180deg, #ff623c 0%, #e83e19 60%, #c42c0d 100%);
+        color: var(--white);
+        border: 2.5px solid var(--ink);
+        border-radius: 8px;
+        font-family: var(--pixel);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.35),
+          0 4px 0 #7a1a06,
+          4px 6px 0 var(--ink);
+        transition: transform 0.08s ease, box-shadow 0.08s ease;
+      }
+
+      .btn:hover {
+        filter: brightness(1.06);
+        transform: translate(-1px, -1px);
+      }
+
+      .btn:active {
+        transform: translate(2px, 3px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.25),
+          0 1px 0 #7a1a06,
+          1px 2px 0 var(--ink);
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+
+      /* Speaker grille + D-pad deco strip below slot */
+      .console-hw-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding-top: 2px;
+      }
+
+      .dpad {
+        position: relative;
+        width: 46px;
+        height: 46px;
+        flex-shrink: 0;
+      }
+
+      .dpad::before,
+      .dpad::after {
+        content: "";
+        position: absolute;
+        background: #111524;
+        border: 2px solid var(--ink);
+        border-radius: 4px;
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14);
+      }
+
+      .dpad::before {
+        left: 15px;
+        top: 2px;
+        width: 16px;
+        height: 42px;
+      }
+
+      .dpad::after {
+        left: 2px;
+        top: 15px;
+        width: 42px;
+        height: 16px;
+      }
+
+      .speaker-dots {
+        flex: 1;
+        height: 38px;
+        background-image: radial-gradient(#090c16 2px, transparent 2.4px);
+        background-size: 10px 10px;
+        opacity: 0.85;
+        border-radius: 6px;
+      }
+
+      .ab-dots {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .ab-btn {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid var(--ink);
+        display: grid;
+        place-items: center;
+        font-family: var(--pixel);
+        font-size: 7px;
+        font-weight: 700;
+        color: var(--white);
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      }
+
+      .ab-btn.a { background: var(--vermilion); }
+      .ab-btn.b { background: var(--cobalt); }
+
+      .error-box {
+        margin-top: 8px;
+        padding: 8px 10px;
+        border-radius: 4px;
+        background: rgba(232, 62, 25, 0.2);
+        border: 1.5px solid var(--vermilion);
+        color: #ffd7cc;
+        font-family: var(--mono);
+        font-size: 11px;
+      }
+
+      .demo-bar {
+        display: none;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 8px;
+      }
+
+      .demo-bar.show {
+        display: flex;
+      }
+
+      .demo-label {
+        font-family: var(--pixel);
+        font-size: 7.5px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #9eb0e6;
+      }
+
+      .demo-btn {
+        font-family: var(--pixel);
+        font-size: 7.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        border: 2px solid var(--ink);
+        background: #262d52;
+        color: #d6dceb;
+        padding: 5px 8px;
+        border-radius: 4px;
+        cursor: pointer;
+        box-shadow: 2px 2px 0 var(--ink);
+      }
+
+      .demo-btn.active {
+        background: var(--cyan);
+        color: var(--ink);
+      }
+
+      /* ---------- STAGE (UNCHANGED TICKET) ---------- */
+      .stage {
+        margin-top: 26px;
+      }
+
+      .placeholder {
+        border: 2px dashed rgba(255, 255, 255, 0.2);
+        border-radius: 6px;
+        padding: 38px 20px;
+        text-align: center;
+        background: var(--surface);
+      }
+
+      .placeholder .hand {
+        font-family: var(--hand);
+        font-size: 26px;
+        color: var(--vermilion-bright);
+        margin-bottom: 2px;
+      }
+
+      .placeholder h2 {
+        margin: 0 0 6px;
+        font-family: var(--poster);
+        font-weight: 400;
+        font-size: clamp(28px, 3.6vw, 40px);
+        letter-spacing: 0.02em;
         text-transform: uppercase;
       }
 
-      button,
-      .download-btn {
-        width: 100%;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0.8rem 1rem;
-        font-size: 1rem;
-        font-weight: 600;
-        border: none;
-        border-radius: 10px;
-        background: var(--primary);
-        color: #fff;
-        cursor: pointer;
-        text-decoration: none;
-      }
-
-      button:hover,
-      .download-btn:hover {
-        background: var(--primary-hover);
-      }
-
-      button:disabled {
-        opacity: 0.65;
-        cursor: not-allowed;
-      }
-
-      .alert {
-        margin-top: 1rem;
-        padding: 0.75rem 0.9rem;
-        border-radius: 10px;
-        font-size: 0.9rem;
-      }
-
-      .alert.error {
-        background: var(--err-bg);
-        color: var(--err-text);
-      }
-
-      .alert.tip {
-        background: var(--warn-bg);
-        color: var(--warn-text);
-        text-align: center;
-        font-weight: 600;
-      }
-
-      .pass-result {
-        margin-top: 1.5rem;
-        padding-top: 1.25rem;
-        border-top: 1px solid var(--border);
-        text-align: center;
-      }
-
-      .qr-frame {
-        display: inline-block;
-        background: #ffffff;
-        padding: 0.75rem;
-        border-radius: 12px;
-        border: 1px solid #d7dee8;
-        margin-bottom: 1rem;
-      }
-
-      .qr-frame img {
-        display: block;
-        width: 240px;
-        height: 240px;
-      }
-
-      .meta {
-        margin: 0.25rem 0;
-        font-size: 0.95rem;
-      }
-
-      .holder-name {
-        font-size: 1.2rem;
-        font-weight: 700;
-        margin: 0 0 0.25rem;
-      }
-
-      .badge {
-        display: inline-block;
-        margin: 0.5rem 0 0.75rem;
-        padding: 0.25rem 0.65rem;
-        border-radius: 999px;
-        font-size: 0.8rem;
-        font-weight: 600;
-      }
-
-      .badge.ready {
-        background: var(--ok-bg);
-        color: var(--ok-text);
-      }
-
-      .badge.used {
-        background: var(--warn-bg);
-        color: var(--warn-text);
-      }
-
-      .download-btn {
-        margin-top: 0.9rem;
-      }
-
-      .footnote {
-        margin-top: 0.85rem;
-        font-size: 0.82rem;
+      .placeholder p {
+        margin: 0 auto;
+        max-width: 44ch;
+        font-size: 13px;
         color: var(--muted);
       }
 
-      [hidden] {
-        display: none !important;
+      /* =====================================================
+         FIRE TICKET (PRESERVED EXACTLY)
+         ===================================================== */
+      .ticket-shell {
+        opacity: 0;
+        transform: translateY(8px);
+        transition: opacity 0.28s ease, transform 0.28s ease;
+      }
+
+      .ticket-shell.show {
+        opacity: 1;
+        transform: none;
+      }
+
+      .stamp-frame {
+        padding: 11px;
+        background-color: var(--paper-3);
+        background-image:
+          radial-gradient(circle at 0 0, transparent 5px, var(--paper-3) 5.5px),
+          radial-gradient(circle at 100% 0, transparent 5px, var(--paper-3) 5.5px),
+          radial-gradient(circle at 0 100%, transparent 5px, var(--paper-3) 5.5px),
+          radial-gradient(circle at 100% 100%, transparent 5px, var(--paper-3) 5.5px);
+        background-size: 14px 14px;
+        background-position: 0 0, 100% 0, 0 100%, 100% 100%;
+        background-repeat: no-repeat;
+        border-radius: 4px;
+        box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55);
+      }
+
+      .ticket {
+        position: relative;
+        display: grid;
+        grid-template-columns:
+          30px
+          minmax(0, 0.74fr)
+          minmax(0, 1.14fr)
+          minmax(0, 1.22fr)
+          minmax(0, 0.72fr)
+          202px
+          30px;
+        align-items: stretch;
+        background: var(--paper);
+        color: var(--ink);
+        border: 2.5px solid var(--ink);
+        overflow: hidden;
+      }
+
+      .spine {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        overflow: hidden;
+        font-family: var(--mono);
+        font-size: 7.5px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--muted-dark);
+        background: var(--paper-2);
+        border-right: 1.5px solid var(--ink);
+        user-select: none;
+        padding: 8px 0;
+      }
+
+      .spine.right {
+        transform: none;
+        border-right: 0;
+        border-left: 1.5px solid var(--ink);
+      }
+
+      .col-left {
+        padding: 16px 12px 14px 14px;
+        border-right: 1.5px dashed rgba(17, 19, 26, 0.35);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-width: 0;
+      }
+
+      .cl-kicker {
+        font-family: var(--poster);
+        font-size: 14px;
+        line-height: 1.02;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        color: var(--ink);
+      }
+
+      .cl-big-year {
+        margin: 2px 0 6px;
+        font-family: var(--poster);
+        font-size: clamp(56px, 5.4vw, 76px);
+        line-height: 0.82;
+        letter-spacing: -0.02em;
+        color: #aeb6c8;
+      }
+
+      .cl-icons {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-bottom: 6px;
+      }
+
+      .cl-icon {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 2px solid var(--ink);
+        background: var(--white);
+        display: grid;
+        place-items: center;
+        font-family: var(--poster);
+        font-size: 10px;
+        color: var(--ink);
+      }
+
+      .cl-icon.b { background: var(--cobalt); color: var(--white); }
+      .cl-icon.r { background: var(--vermilion); color: var(--white); }
+
+      .cl-sub {
+        font-family: var(--mono);
+        font-size: 7px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted-dark);
+        line-height: 1.35;
+        margin-bottom: 8px;
+      }
+
+      .cl-status {
+        display: inline-block;
+        align-self: flex-start;
+        padding: 4px 7px;
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        background: var(--cyan);
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: 7px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        box-shadow: 2px 2px 0 var(--ink);
+        margin-bottom: 8px;
+      }
+
+      .ticket.used .cl-status {
+        background: var(--amber);
+      }
+
+      .ticket.revoked .cl-status {
+        background: var(--vermilion);
+        color: var(--white);
+      }
+
+      .cl-stamp-box {
+        background: var(--ink);
+        color: var(--white);
+        border-radius: 5px;
+        padding: 7px 6px;
+        text-align: center;
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: 18px;
+        line-height: 1;
+      }
+
+      .cl-stamp-box small {
+        display: block;
+        font-family: var(--mono);
+        font-style: normal;
+        font-size: 7px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #b8c0d4;
+        margin-top: 2px;
+      }
+
+      .col-art {
+        padding: 10px;
+        border-right: 1.5px dashed rgba(17, 19, 26, 0.35);
+        background: var(--paper-2);
+        display: flex;
+        align-items: stretch;
+        min-width: 0;
+      }
+
+      .comic-frame {
+        position: relative;
+        width: 100%;
+        height: 388px;
+        border: 2.5px solid var(--ink);
+        border-radius: 2px;
+        overflow: hidden;
+        background: #14349c;
+      }
+
+      .comic-frame svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .col-type {
+        padding: 16px 15px 14px;
+        border-right: 1.5px dashed rgba(17, 19, 26, 0.35);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-width: 0;
+      }
+
+      .ct-top-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--mono);
+        font-size: 7.5px;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--muted-dark);
+        padding-bottom: 7px;
+        border-bottom: 1.5px solid rgba(17, 19, 26, 0.2);
+      }
+
+      .ct-title {
+        margin: 10px 0 4px;
+        font-family: var(--poster);
+        font-weight: 400;
+        font-size: clamp(34px, 3.5vw, 48px);
+        line-height: 0.86;
+        letter-spacing: 0.01em;
+        text-transform: uppercase;
+      }
+
+      .ct-title span {
+        display: block;
+      }
+
+      .ct-title .cobalt {
+        color: var(--cobalt);
+      }
+
+      .ct-title .vermilion {
+        color: var(--vermilion);
+      }
+
+      .ct-tagline {
+        font-family: var(--hand);
+        font-size: 21px;
+        line-height: 1.05;
+        color: #3b404d;
+        margin: 2px 0 10px;
+      }
+
+      .holder-box {
+        padding: 8px 10px;
+        background: var(--white);
+        border: 2.5px solid var(--ink);
+        border-radius: 3px;
+        box-shadow: 3px 3px 0 var(--ink);
+      }
+
+      .holder-box span {
+        display: block;
+        font-family: var(--mono);
+        font-size: 7px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted-dark);
+        margin-bottom: 2px;
+      }
+
+      .holder-box h3 {
+        margin: 0;
+        font-family: var(--poster);
+        font-weight: 400;
+        font-size: clamp(18px, 1.9vw, 24px);
+        line-height: 1.04;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        overflow-wrap: anywhere;
+      }
+
+      .col-meta {
+        padding: 16px 12px 14px;
+        border-right: 1.5px solid var(--ink);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: #eff2f8;
+        min-width: 0;
+      }
+
+      .meta-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .meta-item span {
+        display: block;
+        font-family: var(--mono);
+        font-size: 7px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted-dark);
+        margin-bottom: 1px;
+      }
+
+      .meta-item strong {
+        display: block;
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+      }
+
+      .meta-item .blue-val { color: var(--cobalt); }
+      .meta-item .red-val { color: var(--vermilion); }
+
+      .serial-block {
+        padding-top: 9px;
+        border-top: 2px dashed rgba(17, 19, 26, 0.35);
+      }
+
+      .serial-block span {
+        display: block;
+        font-family: var(--mono);
+        font-size: 7px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted-dark);
+      }
+
+      .serial-block strong {
+        display: block;
+        margin-top: 2px;
+        font-family: var(--mono);
+        font-size: 9.5px;
+        letter-spacing: 0.04em;
+        overflow-wrap: anywhere;
+      }
+
+      .serial-dots {
+        margin-top: 8px;
+        height: 12px;
+        background-image: radial-gradient(var(--ink) 1.1px, transparent 1.2px);
+        background-size: 5px 5px;
+        opacity: 0.4;
+      }
+
+      .col-stub {
+        position: relative;
+        padding: 14px 12px 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        text-align: center;
+        background: var(--white);
+        min-width: 0;
+      }
+
+      .col-stub::before,
+      .col-stub::after {
+        content: "";
+        position: absolute;
+        left: -12px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--paper-3);
+        border: 2px solid var(--ink);
+        z-index: 5;
+      }
+
+      .col-stub::before { top: -10px; }
+      .col-stub::after { bottom: -10px; }
+
+      .stub-kicker {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: var(--mono);
+        font-size: 7.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink);
+        border-bottom: 1.5px dashed rgba(17, 19, 26, 0.3);
+        padding-bottom: 6px;
+      }
+
+      .qr-wrap {
+        width: 166px;
+        padding: 7px;
+        background: var(--white);
+        border: 2.5px solid var(--ink);
+        border-radius: 3px;
+        box-shadow: 4px 4px 0 var(--ink);
+      }
+
+      .qr-wrap img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+
+      .stub-foot {
+        width: 100%;
+        display: grid;
+        gap: 4px;
+      }
+
+      .stub-pill {
+        background: var(--cobalt);
+        color: var(--white);
+        font-family: var(--poster);
+        font-size: 13px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 4px 6px 3px;
+      }
+
+      .stub-small {
+        font-family: var(--mono);
+        font-size: 6.8px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted-dark);
+        overflow-wrap: anywhere;
+      }
+
+      .actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+      }
+
+      .dl-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+        background: var(--vermilion);
+        color: var(--white);
+        border: 2px solid var(--ink);
+        border-radius: 3px;
+        padding: 13px 20px;
+        font-family: var(--ui);
+        font-weight: 800;
+        font-size: 12.5px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        box-shadow: 4px 4px 0 var(--cobalt);
+        transition: transform 0.12s ease;
+      }
+
+      .dl-btn:hover {
+        transform: translate(-2px, -2px);
+      }
+
+      .tip-text {
+        max-width: 52ch;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .tip-text strong { color: var(--white); }
+
+      .demo-chip {
+        position: fixed;
+        left: 12px;
+        bottom: 12px;
+        z-index: 70;
+        background: var(--ink);
+        color: var(--cyan);
+        border: 1.5px solid var(--cyan);
+        border-radius: 3px;
+        padding: 5px 8px;
+        font-family: var(--pixel);
+        font-size: 7.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      [hidden] { display: none !important; }
+
+      @media (max-width: 1120px) {
+        .ticket {
+          grid-template-columns: 28px minmax(0, 0.78fr) minmax(0, 1.12fr) minmax(0, 1.15fr) 190px 28px;
+        }
+        .col-meta {
+          grid-column: 1 / -1;
+          border-right: 0;
+          border-top: 1.5px dashed rgba(17, 19, 26, 0.35);
+          flex-direction: row;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 14px;
+        }
+        .meta-list {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          flex: 1;
+          min-width: 240px;
+        }
+        .serial-block {
+          border-top: 0;
+          border-left: 2px dashed rgba(17, 19, 26, 0.35);
+          padding-top: 0;
+          padding-left: 14px;
+        }
+        .serial-dots { display: none; }
+      }
+
+      @media (max-width: 900px) {
+        .console-body {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .ticket { grid-template-columns: 1fr; }
+        .spine {
+          writing-mode: horizontal-tb;
+          transform: none;
+          padding: 6px 12px;
+          border-right: 0;
+          border-bottom: 1.5px solid var(--ink);
+          justify-content: center;
+        }
+        .spine.right {
+          border-left: 0;
+          border-top: 1.5px solid var(--ink);
+          border-bottom: 0;
+        }
+        .col-left {
+          border-right: 0;
+          border-bottom: 1.5px dashed rgba(17, 19, 26, 0.35);
+          flex-direction: row;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 12px;
+        }
+        .cl-big-year { font-size: 48px; margin: 0; }
+        .col-art {
+          border-right: 0;
+          border-bottom: 1.5px dashed rgba(17, 19, 26, 0.35);
+        }
+        .comic-frame { height: 310px; }
+        .col-type {
+          border-right: 0;
+          border-bottom: 1.5px dashed rgba(17, 19, 26, 0.35);
+        }
+        .col-meta {
+          border-top: 0;
+          border-bottom: 1.5px solid var(--ink);
+        }
+        .meta-list { grid-template-columns: 1fr 1fr; }
+        .serial-block { border-left: 0; padding-left: 0; }
+        .col-stub { padding: 16px; }
+        .col-stub::before,
+        .col-stub::after { display: none; }
+      }
+
+      @media (max-width: 560px) {
+        .console-hero-row { flex-direction: column; align-items: flex-start; }
+        .input-row { grid-template-columns: 1fr; }
+        .btn { width: 100%; }
+        .console-hw-row { display: none; }
+      }
+
+      @media (max-width: 520px) {
+        .page { padding: 0 14px 42px; }
+        .actions { flex-direction: column; align-items: stretch; }
+        .dl-btn { width: 100%; }
       }
     </style>
   </head>
   <body>
-    <main class="card">
-      <h1>VITOPIA Entry Pass</h1>
-      <p class="subtitle">Re-download your QR pass for single entry (7:00 PM &ndash; 9:00 PM IST).</p>
-
-      <form id="lookup-form" novalidate>
-        <label for="reg-number">Registration Number</label>
-        <input
-          id="reg-number"
-          name="reg_number"
-          type="text"
-          autocomplete="off"
-          placeholder="e.g. 22BCE0001"
-          required
-        />
-        <button id="submit-btn" type="submit">Get My QR Pass</button>
-      </form>
-
-      <div id="error-box" class="alert error" role="alert" hidden></div>
-
-      <section id="pass-result" class="pass-result" aria-live="polite" hidden>
-        <div class="qr-frame">
-          <img id="qr-img" alt="VITOPIA Entry QR Code" />
-        </div>
-        <p id="holder-name" class="holder-name"></p>
-        <p id="reg-display" class="meta"></p>
-        <p id="event-display" class="meta"></p>
-        <div id="status-badge" class="badge ready"></div>
-
-        <div class="alert tip">Save / Screenshot this QR before reaching the gate.</div>
-
-        <a id="download-link" class="download-btn" download="vitopia-pass.png">
-          Download QR (PNG)
+    <div class="page">
+      <header class="topbar">
+        <a class="back-btn" href="/">← All desks</a>
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true">V</span>
+          <span>VITOPIA '26</span>
         </a>
+        <div class="desk-tag">DESK 02 / RE-DOWNLOAD PASS</div>
+      </header>
 
-        <p class="footnote">
-          Single entry only (no re-entry). Carry your college ID card for verification.
-        </p>
-      </section>
-    </main>
+      <main>
+        <!-- Y2K RETRO HANDHELD / ARCADE CONSOLE TOP -->
+        <section class="console-wrap" aria-label="Pass recovery dispenser">
+          <div class="console-body">
+            <span class="screw sc-tl" aria-hidden="true"></span>
+            <span class="screw sc-tr" aria-hidden="true"></span>
+            <span class="screw sc-bl" aria-hidden="true"></span>
+            <span class="screw sc-br" aria-hidden="true"></span>
+
+            <div class="console-top-bar">
+              <div class="console-model">
+                <span>VITOPIA-ADVANCE // 26-BIT PASS UNIT</span>
+              </div>
+              <div class="led-row">
+                <span class="led pow"><i></i>PWR</span>
+                <span class="led lnk"><i></i>GATE-LINK</span>
+                <span>SLOT-02</span>
+              </div>
+            </div>
+
+            <!-- Left screen panel with comic mascot -->
+            <div class="console-left">
+              <div class="console-left-top">
+                <div class="speech-bubble">
+                  WELCOME TO VITOPIA.QT — INSERT REG NO!
+                </div>
+                <div class="cart-tag">1P · FEST</div>
+              </div>
+
+              <div class="console-hero-row">
+                <div class="mascot-box" aria-hidden="true">
+                  <svg viewBox="0 0 96 96" fill="none">
+                    <!-- Retro handheld + marigold festival mascot badge -->
+                    <rect x="10" y="14" width="76" height="68" rx="14" fill="#f4f6fa" stroke="#11131a" stroke-width="4"/>
+                    <rect x="20" y="24" width="38" height="28" rx="4" fill="#1f51e8" stroke="#11131a" stroke-width="3.5"/>
+                    <path d="M26 38 Q32 30 38 38 T50 36" stroke="#00c8bc" stroke-width="3.5" stroke-linecap="round"/>
+                    <!-- D-pad -->
+                    <path d="M25 62 H39 M32 55 V69" stroke="#11131a" stroke-width="5" stroke-linecap="round"/>
+                    <!-- A/B buttons -->
+                    <circle cx="70" cy="62" r="7" fill="#e83e19" stroke="#11131a" stroke-width="3"/>
+                    <circle cx="56" cy="67" r="6" fill="#ffb020" stroke="#11131a" stroke-width="3"/>
+                    <!-- Crown/starburst pop top-right -->
+                    <path d="M70 22 l4 8 9 1 -6.5 6.5 1.5 9 -8 -4.5 -8 4.5 1.5 -9 -6.5 -6.5 9 -1z" fill="#ffb020" stroke="#11131a" stroke-width="2.5"/>
+                  </svg>
+                </div>
+
+                <div>
+                  <h1 class="console-title">
+                    PULL YOUR
+                    <em>pass back.</em>
+                  </h1>
+                </div>
+              </div>
+
+              <p class="console-sub">
+                Enter your registration number to reissue your collectible QR pass for VITOPIA '26.
+                One scan. One night. Single entry only.
+              </p>
+
+              <div class="console-chips">
+                <span class="c-chip blue">SINGLE ENTRY</span>
+                <span class="c-chip red">NO RE-ENTRY</span>
+                <span class="c-chip cyan">19:00–21:00 IST</span>
+                <span class="c-chip">CARRY COLLEGE ID</span>
+              </div>
+            </div>
+
+            <!-- Right cartridge dispenser / input side -->
+            <div class="console-right">
+              <div class="slot-bezel">
+                <div class="slot-head">
+                  <span>CARTRIDGE SLOT // REG INPUT</span>
+                  <span>● READY</span>
+                </div>
+
+                <form id="lookup-form" novalidate>
+                  <div class="input-row">
+                    <input
+                      id="reg-number"
+                      name="reg_number"
+                      type="text"
+                      autocomplete="off"
+                      autocapitalize="characters"
+                      spellcheck="false"
+                      placeholder="22BCE0001"
+                      required
+                      aria-label="Registration Number"
+                    />
+                    <button id="submit-btn" class="btn" type="submit">REISSUE ▶</button>
+                  </div>
+                </form>
+
+                <div id="error-box" class="error-box" role="alert" hidden></div>
+
+                <div id="demo-bar" class="demo-bar">
+                  <span class="demo-label">DEMO MODE:</span>
+                  <button type="button" class="demo-btn active" data-state="valid">VALID</button>
+                  <button type="button" class="demo-btn" data-state="used">USED</button>
+                  <button type="button" class="demo-btn" data-state="revoked">REVOKED</button>
+                </div>
+              </div>
+
+              <div class="console-hw-row" aria-hidden="true">
+                <div class="dpad"></div>
+                <div class="speaker-dots"></div>
+                <div class="ab-dots">
+                  <span class="ab-btn b">B</span>
+                  <span class="ab-btn a">A</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TICKET STAGE (UNCHANGED) -->
+        <section class="stage" aria-live="polite">
+          <div id="placeholder" class="placeholder">
+            <div class="hand">ticket prints here ↓</div>
+            <h2>Enter your reg number</h2>
+            <p>
+              Your collectible QR pass will appear here with your holder details, comic fest panel
+              and enlarged scannable QR stub.
+            </p>
+          </div>
+
+          <div id="result-wrap" hidden>
+            <div class="stamp-frame">
+              <article id="ticket" class="ticket">
+                <div class="spine">WELCOME TO YOUR ARRIVAL · VITOPIA '26</div>
+
+                <div class="col-left">
+                  <div>
+                    <div class="cl-kicker">CULTURAL<br />FEST<br />YEAR</div>
+                    <div class="cl-big-year">26</div>
+                    <div class="cl-icons" aria-hidden="true">
+                      <span class="cl-icon">1</span>
+                      <span class="cl-icon b">★</span>
+                      <span class="cl-icon r">!</span>
+                    </div>
+                    <div class="cl-sub">SINGLE ENTRY<br />NO RE-ENTRY<br />19:00–21:00 IST</div>
+                  </div>
+
+                  <div>
+                    <div id="status-pill" class="cl-status">VALID · ADMIT ONE</div>
+                    <div class="cl-stamp-box">
+                      VIT-AP
+                      <small>AMARAVATI</small>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-art" aria-hidden="true">
+                  <div class="comic-frame">
+                    <svg viewBox="0 0 320 430" preserveAspectRatio="xMidYMid slice">
+                      <defs>
+                        <pattern id="htBlue" width="9" height="9" patternUnits="userSpaceOnUse">
+                          <circle cx="2" cy="2" r="1.6" fill="#0b1852" opacity="0.42" />
+                        </pattern>
+                        <pattern id="htWarm" width="8" height="8" patternUnits="userSpaceOnUse">
+                          <circle cx="2" cy="2" r="1.4" fill="#11131a" opacity="0.28" />
+                        </pattern>
+                        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#2b5ef7" />
+                          <stop offset="58%" stop-color="#1a42cc" />
+                          <stop offset="100%" stop-color="#10257a" />
+                        </linearGradient>
+                        <linearGradient id="scrollGrad" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stop-color="#ff5b2e" />
+                          <stop offset="100%" stop-color="#d42808" />
+                        </linearGradient>
+                      </defs>
+
+                      <rect width="320" height="430" fill="url(#skyGrad)" />
+                      <rect width="320" height="430" fill="url(#htBlue)" />
+
+                      <g opacity="0.24" fill="#ffffff">
+                        <polygon points="160,165 10,0 85,0" />
+                        <polygon points="160,165 190,0 265,0" />
+                        <polygon points="160,165 320,35 320,110" />
+                        <polygon points="160,165 0,105 0,170" />
+                        <polygon points="160,165 320,210 320,280" />
+                      </g>
+
+                      <g transform="translate(58 64)">
+                        <circle r="38" fill="#ffb020" stroke="#11131a" stroke-width="4.5" />
+                        <circle r="24" fill="#ffd447" stroke="#11131a" stroke-width="3.5" />
+                        <g stroke="#11131a" stroke-width="3.5" stroke-linecap="round">
+                          <line x1="0" y1="-50" x2="0" y2="-41" />
+                          <line x1="0" y1="41" x2="0" y2="50" />
+                          <line x1="-50" y1="0" x2="-41" y2="0" />
+                          <line x1="41" y1="0" x2="50" y2="0" />
+                        </g>
+                      </g>
+
+                      <g transform="translate(168 42)">
+                        <path
+                          d="M18 326 L18 118 C18 42 78 8 126 8 C174 8 234 42 234 118 L234 326 Z"
+                          fill="#121b4a"
+                          stroke="#11131a"
+                          stroke-width="6"
+                        />
+                        <path
+                          d="M42 326 L42 128 C42 64 88 36 126 36 C164 36 210 64 210 128 L210 326 Z"
+                          fill="#1f3ba6"
+                          stroke="#11131a"
+                          stroke-width="5"
+                        />
+                        <g stroke="#11131a" stroke-width="3" opacity="0.55">
+                          <line x1="126" y1="36" x2="126" y2="326" />
+                          <line x1="86" y1="50" x2="86" y2="326" />
+                          <line x1="166" y1="50" x2="166" y2="326" />
+                        </g>
+                        <rect
+                          x="84"
+                          y="40"
+                          width="84"
+                          height="34"
+                          rx="5"
+                          fill="#ffb020"
+                          stroke="#11131a"
+                          stroke-width="4"
+                        />
+                        <text
+                          x="126"
+                          y="65"
+                          text-anchor="middle"
+                          font-family="Anton, sans-serif"
+                          font-size="23"
+                          fill="#11131a"
+                          letter-spacing="1"
+                        >
+                          2026
+                        </text>
+                        <g fill="#ffb020" stroke="#11131a" stroke-width="2.5">
+                          <circle cx="50" cy="116" r="7" />
+                          <circle cx="68" cy="78" r="7" />
+                          <circle cx="192" cy="78" r="7" />
+                          <circle cx="208" cy="116" r="7" />
+                        </g>
+                      </g>
+
+                      <g stroke="#11131a" stroke-width="3.2">
+                        <circle cx="40" cy="184" r="22" fill="#ff4e2a" />
+                        <circle cx="26" cy="216" r="19" fill="#ffb020" />
+                        <circle cx="54" cy="242" r="21" fill="#ff3d9a" />
+                        <circle cx="34" cy="278" r="24" fill="#ffb020" />
+                        <circle cx="68" cy="298" r="19" fill="#00c8bc" />
+                        <circle cx="30" cy="318" r="21" fill="#ff4e2a" />
+                        <path d="M14 196 C-2 182 2 220 18 214 Z" fill="#00c8bc" />
+                        <path d="M14 282 C-4 294 6 320 24 304 Z" fill="#00c8bc" />
+                        <path d="M44 190 C56 174 78 182 72 202 Z" fill="#2a8f4b" />
+                      </g>
+
+                      <g stroke="#11131a" stroke-width="3.2">
+                        <circle cx="274" cy="182" r="20" fill="#ffb020" />
+                        <circle cx="292" cy="218" r="22" fill="#ff4e2a" />
+                        <circle cx="264" cy="252" r="19" fill="#ffd447" />
+                        <circle cx="286" cy="288" r="22" fill="#ff3d9a" />
+                        <circle cx="256" cy="316" r="18" fill="#00c8bc" />
+                        <path d="M282 178 C298 166 312 188 296 200 Z" fill="#2a8f4b" />
+                      </g>
+
+                      <g transform="translate(0 6)">
+                        <path
+                          d="M-14 430 L-14 344 L88 352 L76 446 Z"
+                          fill="#e9eef8"
+                          stroke="#11131a"
+                          stroke-width="6.5"
+                          stroke-linejoin="round"
+                        />
+                        <path d="M18 348 L12 442 M48 351 L42 444" stroke="#11131a" stroke-width="4" />
+                        <circle cx="57" cy="392" r="11" fill="#ffb020" stroke="#11131a" stroke-width="4" />
+                        <circle cx="57" cy="392" r="4" fill="#11131a" />
+
+                        <path
+                          d="M24 348 C10 294 34 246 80 232 C98 226 124 230 138 246 L168 274 C180 286 178 302 164 306 C150 310 134 296 122 286 L106 284 C116 304 122 328 114 348 Z"
+                          fill="#f4a4ae"
+                          stroke="#11131a"
+                          stroke-width="6.5"
+                          stroke-linejoin="round"
+                        />
+                        <path
+                          d="M58 262 C72 250 96 246 116 252 M64 288 C82 278 102 276 122 282 M72 316 C88 310 104 308 114 314"
+                          fill="none"
+                          stroke="#11131a"
+                          stroke-width="3.8"
+                          stroke-linecap="round"
+                        />
+                        <path
+                          d="M30 296 C20 276 32 260 50 266 L66 280 C52 284 42 292 40 308 Z"
+                          fill="#f4a4ae"
+                          stroke="#11131a"
+                          stroke-width="6"
+                          stroke-linejoin="round"
+                        />
+
+                        <g transform="rotate(-11 148 252)">
+                          <path
+                            d="M82 214 C90 198 118 198 126 214 C138 200 170 202 178 220 L180 304 C170 322 138 324 126 308 C116 322 88 320 80 304 Z"
+                            fill="#9c1904"
+                            stroke="#11131a"
+                            stroke-width="6"
+                            stroke-linejoin="round"
+                          />
+                          <path
+                            d="M88 200 C96 188 120 188 128 202 C140 188 166 190 174 206 L172 290 C162 308 136 310 126 296 C116 308 92 306 84 290 Z"
+                            fill="url(#scrollGrad)"
+                            stroke="#11131a"
+                            stroke-width="6"
+                            stroke-linejoin="round"
+                          />
+                          <path
+                            d="M88 200 C96 188 120 188 128 202 C140 188 166 190 174 206 L172 290 C162 308 136 310 126 296 C116 308 92 306 84 290 Z"
+                            fill="url(#htWarm)"
+                          />
+                          <path
+                            d="M86 288 C98 302 116 302 126 292 C136 306 158 306 170 290"
+                            fill="none"
+                            stroke="#ffb020"
+                            stroke-width="5.5"
+                            stroke-linecap="round"
+                          />
+                          <text
+                            x="129"
+                            y="230"
+                            text-anchor="middle"
+                            font-family="Anton, sans-serif"
+                            font-size="18"
+                            fill="#ffffff"
+                            stroke="#11131a"
+                            stroke-width="0.9"
+                          >
+                            VITOPIA '26
+                          </text>
+                          <text
+                            x="129"
+                            y="248"
+                            text-anchor="middle"
+                            font-family="Space Mono, monospace"
+                            font-weight="700"
+                            font-size="8.5"
+                            letter-spacing="1.2"
+                            fill="#ffd447"
+                          >
+                            ADMIT ONE
+                          </text>
+                          <line x1="94" y1="256" x2="164" y2="256" stroke="#11131a" stroke-width="2.2" />
+                          <text
+                            x="129"
+                            y="273"
+                            text-anchor="middle"
+                            font-family="Anton, sans-serif"
+                            font-size="13"
+                            fill="#ffffff"
+                          >
+                            CULTURAL FEST
+                          </text>
+                          <text
+                            x="129"
+                            y="286"
+                            text-anchor="middle"
+                            font-family="Space Mono, monospace"
+                            font-weight="700"
+                            font-size="6.8"
+                            letter-spacing="0.8"
+                            fill="#ffffff"
+                          >
+                            VIT-AP AMARAVATI
+                          </text>
+                        </g>
+                      </g>
+
+                      <g transform="translate(52 116) rotate(-12)">
+                        <path
+                          d="M-40 0 L-25 -10 L-32 -25 L-15 -21 L-10 -40 L2 -25 L17 -32 L15 -15 L34 -10 L19 2 L26 19 L10 15 L0 34 L-12 19 L-30 25 L-22 8 Z"
+                          fill="#ffd447"
+                          stroke="#11131a"
+                          stroke-width="5"
+                          stroke-linejoin="round"
+                        />
+                        <text
+                          x="0"
+                          y="6"
+                          text-anchor="middle"
+                          font-family="Anton, sans-serif"
+                          font-size="15"
+                          fill="#11131a"
+                        >
+                          DING!
+                        </text>
+                      </g>
+
+                      <g transform="translate(252 356) rotate(8)">
+                        <polygon
+                          points="0,-38 10,-16 34,-24 20,-2 42,12 16,16 20,42 0,24 -20,42 -16,16 -42,12 -20,-2 -34,-24 -10,-16"
+                          fill="#ff3d9a"
+                          stroke="#11131a"
+                          stroke-width="4"
+                        />
+                        <circle r="14" fill="#00c8bc" stroke="#11131a" stroke-width="3.5" />
+                        <path d="M-6 -3 L6 3 M-6 3 L6 -3" stroke="#11131a" stroke-width="3" stroke-linecap="round" />
+                      </g>
+
+                      <g fill="#ffffff" stroke="#11131a" stroke-width="3">
+                        <path d="M278 86 l5 10 11 2 -8 8 2 11 -10 -5 -10 5 2 -11 -8 -8 11 -2z" />
+                        <path d="M214 48 l4 8 9 1 -6 6 1 9 -8 -4 -8 4 1 -9 -6 -6 9 -1z" />
+                      </g>
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="col-type">
+                  <div>
+                    <div class="ct-top-meta">
+                      <span>VIT-AP AMARAVATI</span>
+                      <span>EDITION '26</span>
+                    </div>
+
+                    <h2 class="ct-title">
+                      <span class="cobalt">VITOPIA</span>
+                      <span>CULTURAL</span>
+                      <span class="vermilion">FEST '26</span>
+                    </h2>
+
+                    <div class="ct-tagline">music, dance, folk &amp; art under one sky!</div>
+                  </div>
+
+                  <div class="holder-box">
+                    <span>PASS HOLDER</span>
+                    <h3 id="holder-name">—</h3>
+                  </div>
+                </div>
+
+                <div class="col-meta">
+                  <div class="meta-list">
+                    <div class="meta-item">
+                      <span>REGISTRATION</span>
+                      <strong id="reg-display">—</strong>
+                    </div>
+                    <div class="meta-item">
+                      <span>EVENT CODE</span>
+                      <strong id="event-display" class="blue-val">—</strong>
+                    </div>
+                    <div class="meta-item">
+                      <span>GATE WINDOW</span>
+                      <strong>19:00–21:00 IST</strong>
+                    </div>
+                    <div class="meta-item">
+                      <span>ENTRY RULE</span>
+                      <strong class="red-val">SINGLE ENTRY · NO RE-ENTRY</strong>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="serial-block">
+                      <span>SERIAL NO.</span>
+                      <strong id="passid-display">—</strong>
+                    </div>
+                    <div class="serial-dots" aria-hidden="true"></div>
+                  </div>
+                </div>
+
+                <aside class="col-stub">
+                  <div class="stub-kicker">
+                    <span>SCAN AT GATE</span>
+                    <span>01/01</span>
+                  </div>
+
+                  <div class="qr-wrap">
+                    <img id="qr-img" alt="VITOPIA entry QR code" />
+                  </div>
+
+                  <div class="stub-foot">
+                    <div class="stub-pill">ADMIT ONE</div>
+                    <div id="stub-serial" class="stub-small">SERIAL · —</div>
+                    <div class="stub-small">ONE ENTRY · CARRY COLLEGE ID</div>
+                  </div>
+                </aside>
+
+                <div class="spine right">VITOPIA '26 · VIT-AP CULTURAL FEST · GATE 19:00–21:00</div>
+              </article>
+            </div>
+
+            <div class="actions">
+              <div id="ticket-tip" class="tip-text">
+                <strong>Save or screenshot</strong> this QR before reaching the gate. Carry your
+                college ID for verification. Entry window 19:00–21:00 IST.
+              </div>
+              <a id="download-link" class="dl-btn" download="vitopia-pass.png">
+                ↓ Download QR (PNG)
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="demo-chip" class="demo-chip" hidden>DEMO PREVIEW · LOCAL FILE</div>
 
     <script>
-      const form = document.getElementById('lookup-form');
-      const regInput = document.getElementById('reg-number');
-      const submitBtn = document.getElementById('submit-btn');
-      const errorBox = document.getElementById('error-box');
-      const passResult = document.getElementById('pass-result');
-      const qrImg = document.getElementById('qr-img');
-      const holderName = document.getElementById('holder-name');
-      const regDisplay = document.getElementById('reg-display');
-      const eventDisplay = document.getElementById('event-display');
-      const statusBadge = document.getElementById('status-badge');
-      const downloadLink = document.getElementById('download-link');
+      (function () {
+        const form = document.getElementById('lookup-form');
+        const regInput = document.getElementById('reg-number');
+        const submitBtn = document.getElementById('submit-btn');
+        const errorBox = document.getElementById('error-box');
+        const placeholder = document.getElementById('placeholder');
+        const resultWrap = document.getElementById('result-wrap');
+        const ticket = document.getElementById('ticket');
+        const qrImg = document.getElementById('qr-img');
+        const holderName = document.getElementById('holder-name');
+        const regDisplay = document.getElementById('reg-display');
+        const passIdDisplay = document.getElementById('passid-display');
+        const eventDisplay = document.getElementById('event-display');
+        const statusPill = document.getElementById('status-pill');
+        const ticketTip = document.getElementById('ticket-tip');
+        const stubSerial = document.getElementById('stub-serial');
+        const downloadLink = document.getElementById('download-link');
+        const demoBar = document.getElementById('demo-bar');
+        const demoChip = document.getElementById('demo-chip');
+        const demoButtons = Array.from(document.querySelectorAll('.demo-btn'));
 
-      function showError(msg) {
-        errorBox.textContent = msg;
-        errorBox.hidden = false;
-        passResult.hidden = true;
-      }
+        const isDemo =
+          location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
 
-      form.addEventListener('submit', async (event) => {
-        event.preventDefault();
-        errorBox.hidden = true;
-        passResult.hidden = true;
+        let demoState = 'valid';
 
-        const regNumber = regInput.value.trim().toUpperCase();
-        if (!regNumber) {
-          showError('Please enter your Registration Number.');
-          return;
+        if (isDemo) {
+          demoChip.hidden = false;
+          demoBar.classList.add('show');
         }
 
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Looking up...';
+        function demoQrDataUrl(text) {
+          const n = 29;
+          const cell = 8;
+          const quiet = 3;
+          const size = (n + quiet * 2) * cell;
 
-        try {
-          const res = await fetch(
-            '/api/passes/download?reg_number=' + encodeURIComponent(regNumber),
-            { headers: { Accept: 'application/json' } }
-          );
-          const data = await res.json().catch(() => ({}));
+          let seed = 2166136261;
+          for (let i = 0; i < text.length; i++) {
+            seed ^= text.charCodeAt(i);
+            seed = Math.imul(seed, 16777619);
+          }
+          function rnd() {
+            seed ^= seed << 13;
+            seed ^= seed >>> 17;
+            seed ^= seed << 5;
+            return (seed >>> 0) / 4294967296;
+          }
 
-          if (!res.ok) {
-            if (res.status === 404) {
-              showError('No pass found for ' + regNumber + '. Check the registration number and try again.');
-            } else if (res.status === 403) {
-              showError('This pass has been revoked. Please contact the event desk.');
-            } else {
-              showError(data.message || 'Unable to fetch pass right now. Please try again.');
+          const grid = Array.from({ length: n }, function () {
+            return Array(n).fill(null);
+          });
+
+          function reserve(x0, y0, w, h) {
+            for (let y = y0; y < y0 + h; y++) {
+              for (let x = x0; x < x0 + w; x++) {
+                if (x >= 0 && y >= 0 && x < n && y < n) grid[y][x] = false;
+              }
             }
+          }
+
+          function finder(x0, y0) {
+            reserve(x0 - 1, y0 - 1, 9, 9);
+            for (let y = 0; y < 7; y++) {
+              for (let x = 0; x < 7; x++) {
+                const black =
+                  x === 0 || x === 6 || y === 0 || y === 6 || (x >= 2 && x <= 4 && y >= 2 && y <= 4);
+                grid[y0 + y][x0 + x] = black;
+              }
+            }
+          }
+
+          finder(0, 0);
+          finder(n - 7, 0);
+          finder(0, n - 7);
+
+          for (let i = 8; i < n - 8; i++) {
+            grid[6][i] = i % 2 === 0;
+            grid[i][6] = i % 2 === 0;
+          }
+
+          for (let y = 0; y < n; y++) {
+            for (let x = 0; x < n; x++) {
+              if (grid[y][x] === null) grid[y][x] = rnd() > 0.52;
+            }
+          }
+
+          let rects = '';
+          for (let y = 0; y < n; y++) {
+            for (let x = 0; x < n; x++) {
+              if (grid[y][x]) {
+                rects +=
+                  '<rect x="' +
+                  (x + quiet) * cell +
+                  '" y="' +
+                  (y + quiet) * cell +
+                  '" width="' +
+                  cell +
+                  '" height="' +
+                  cell +
+                  '"/>';
+              }
+            }
+          }
+
+          const svg =
+            '<svg xmlns="http://www.w3.org/2000/svg" width="' +
+            size +
+            '" height="' +
+            size +
+            '" viewBox="0 0 ' +
+            size +
+            ' ' +
+            size +
+            '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><g fill="#11131a">' +
+            rects +
+            '</g></svg>';
+
+          return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        function showError(msg) {
+          errorBox.textContent = msg;
+          errorBox.hidden = false;
+          resultWrap.hidden = true;
+          resultWrap.classList.remove('show');
+          placeholder.hidden = false;
+        }
+
+        function clearError() {
+          errorBox.hidden = true;
+        }
+
+        function renderPass(data) {
+          clearError();
+          placeholder.hidden = true;
+
+          qrImg.src = data.qr_data_url;
+          qrImg.alt = 'VITOPIA entry QR for ' + (data.reg_number || 'pass holder');
+          holderName.textContent = data.holder_name || '—';
+          regDisplay.textContent = data.reg_number || '—';
+          passIdDisplay.textContent = data.pass_id || '—';
+          eventDisplay.textContent = data.event_code || '—';
+          stubSerial.textContent = 'SERIAL · ' + (data.pass_id || '—');
+
+          ticket.classList.remove('used', 'revoked');
+
+          if (data.revoked) {
+            statusPill.textContent = 'VOID · REVOKED';
+            ticket.classList.add('revoked');
+            ticketTip.innerHTML =
+              '<strong>VOID:</strong> This pass has been revoked. Contact the event help desk.';
+          } else if (data.used) {
+            statusPill.textContent = 'USED · ENTERED';
+            ticket.classList.add('used');
+            ticketTip.innerHTML =
+              '<strong>USED:</strong> This pass has already entered. Re-entry is not allowed.';
+          } else {
+            statusPill.textContent = 'VALID · ADMIT ONE';
+            ticketTip.innerHTML =
+              '<strong>Save or screenshot</strong> this QR before reaching the gate. Carry your college ID for verification. Entry window 19:00–21:00 IST.';
+          }
+
+          if (data.qr_data_url) {
+            downloadLink.href = data.qr_data_url;
+            downloadLink.download = 'vitopia-pass-' + (data.reg_number || 'pass') + '.png';
+          }
+
+          resultWrap.hidden = false;
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              resultWrap.classList.add('show');
+            });
+          });
+        }
+
+        function demoPass(reg, state) {
+          const r = (reg || '22BCE0001').toUpperCase();
+          return {
+            pass_id: 'VTP7K2M9QX4A1B6C',
+            reg_number: r,
+            holder_name: 'Ananya Deshmukh',
+            event_code: 'VIT-CULT-04',
+            used: state === 'used',
+            revoked: state === 'revoked',
+            qr_data_url: demoQrDataUrl(r + ':' + state),
+          };
+        }
+
+        function setDemoState(state) {
+          demoState = state;
+          demoButtons.forEach(function (btn) {
+            btn.classList.toggle('active', btn.dataset.state === state);
+          });
+          const reg = regInput.value.trim().toUpperCase() || '22BCE0001';
+          regInput.value = reg;
+          renderPass(demoPass(reg, state));
+        }
+
+        form.addEventListener('submit', async function (event) {
+          event.preventDefault();
+          clearError();
+
+          const reg = regInput.value.trim().toUpperCase();
+          if (!reg) {
+            showError('Please enter your Registration Number.');
             return;
           }
 
-          qrImg.src = data.qr_data_url;
-          holderName.textContent = data.holder_name;
-          regDisplay.textContent = 'Reg No: ' + data.reg_number;
-          eventDisplay.textContent = 'Event: ' + data.event_code;
-
-          if (data.used) {
-            statusBadge.textContent = 'Already Used';
-            statusBadge.className = 'badge used';
-          } else {
-            statusBadge.textContent = 'Valid • Ready for Entry';
-            statusBadge.className = 'badge ready';
+          if (isDemo) {
+            renderPass(demoPass(reg, demoState));
+            return;
           }
 
-          downloadLink.href = data.qr_data_url;
-          downloadLink.download = 'vitopia-pass-' + data.reg_number + '.png';
-          passResult.hidden = false;
-        } catch {
-          showError('Network error. Make sure you are connected to the event LAN.');
-        } finally {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Get My QR Pass';
+          submitBtn.disabled = true;
+          const originalText = submitBtn.textContent;
+          submitBtn.textContent = 'PRINTING…';
+
+          try {
+            const res = await fetch(
+              '/api/passes/download?reg_number=' + encodeURIComponent(reg),
+              { headers: { Accept: 'application/json' } }
+            );
+            const data = await res.json().catch(function () {
+              return {};
+            });
+
+            if (!res.ok) {
+              if (res.status === 404) {
+                showError(
+                  'No pass found for ' + reg + '. Check the registration number and try again.'
+                );
+              } else if (res.status === 403) {
+                showError('This pass has been revoked. Please contact the event help desk.');
+              } else {
+                showError(data.message || 'Unable to fetch pass right now. Please try again.');
+              }
+              return;
+            }
+
+            renderPass(data);
+          } catch (err) {
+            showError('Network error. Make sure you are connected to the event LAN.');
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+          }
+        });
+
+        demoButtons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            setDemoState(btn.dataset.state);
+          });
+        });
+
+        if (isDemo) {
+          regInput.value = '22BCE0001';
+          renderPass(demoPass('22BCE0001', 'valid'));
+        } else {
+          placeholder.hidden = false;
+          resultWrap.hidden = true;
         }
-      });
+      })();
     </script>
   </body>
 </html>
