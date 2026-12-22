@@ -1,6 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import { closePool } from '../src/db/pool.js';
 import {
+  sanitizeEmailError,
   sendPassEmail,
   type SendPassEmailInput,
   type SendPassEmailResult,
@@ -73,6 +74,7 @@ export async function retryPendingEmails(
       await dispatchEmail({
         to: pass.email,
         holderName: pass.holder_name,
+        regNumber: pass.reg_number,
         eventCode: pass.event_code,
         passId: pass.pass_id,
         qrPngBuffer,
@@ -80,7 +82,7 @@ export async function retryPendingEmails(
       await markStatus(pass.pass_id, 'SENT');
       sent += 1;
     } catch (err) {
-      const reason = err instanceof Error ? err.message : String(err);
+      const reason = sanitizeEmailError(err);
       await markStatus(pass.pass_id, 'FAILED');
       failed += 1;
       failures.push({ pass_id: pass.pass_id, reason });
