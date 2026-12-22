@@ -563,7 +563,9 @@
             return;
           }
 
-          const dlRes = await fetch("/api/passes/download?reg_number=" + encodeURIComponent(regNumber) + "&event_code=" + encodeURIComponent(eventCode));
+          const regVal = typeof regNumber !== "undefined" ? regNumber : regInput.value.trim();
+      const evtVal = typeof eventCode !== "undefined" ? eventCode : eventInput.value.trim();
+      const dlRes = await fetch("/api/passes/download?reg_number=" + encodeURIComponent(regVal) + "&event_code=" + encodeURIComponent(evtVal));
       const dlData = await dlRes.json();
       if (!dlRes.ok) throw new Error(dlData.error || "Failed to load QR pass");
       qrImg.src = dlData.qr_data_url;
