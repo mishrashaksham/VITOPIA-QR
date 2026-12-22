@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VITOPIA-QR — Generate Pass</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f6f9;
+        --card: #ffffff;
+        --text: #141b24;
+        --muted: #526071;
+        --border: #d7dee8;
+        --primary: #1a56db;
+        --primary-hover: #1444b0;
+        --ok-bg: #e6f6ec;
+        --ok-text: #14532d;
+        --warn-bg: #fef3c7;
+        --warn-text: #92400e;
+        --err-bg: #fee2e2;
+        --err-text: #991b1b;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f141b;
+          --card: #18202c;
+          --text: #f1f5f9;
+          --muted: #9aa7b8;
+          --border: #2c384a;
+          --primary: #3b82f6;
+          --primary-hover: #2563eb;
+          --ok-bg: #11301f;
+          --ok-text: #86efac;
+          --warn-bg: #3b2a08;
+          --warn-text: #fcd34d;
+          --err-bg: #3a1414;
+          --err-text: #fca5a5;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 1.25rem 1rem 3rem;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 440px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.4rem;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      }
+
+      .top-nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.75rem;
+        font-size: 0.85rem;
+      }
+
+      .top-nav a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      h1 {
+        margin: 0 0 0.25rem;
+        font-size: 1.35rem;
+      }
+
+      .subtitle {
+        margin: 0 0 1.1rem;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+
+      label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 600;
+        margin-bottom: 0.3rem;
+      }
+
+      input {
+        width: 100%;
+        padding: 0.7rem 0.8rem;
+        font-size: 0.98rem;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: transparent;
+        color: var(--text);
+        margin-bottom: 0.85rem;
+      }
+
+      button,
+      .btn-link {
+        width: 100%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.78rem 1rem;
+        font-size: 0.98rem;
+        font-weight: 600;
+        border: none;
+        border-radius: 10px;
+        background: var(--primary);
+        color: #fff;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      button:hover,
+      .btn-link:hover {
+        background: var(--primary-hover);
+      }
+
+      button.secondary {
+        background: #475569;
+        margin-top: 0.6rem;
+      }
+
+      button:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+
+      .alert {
+        margin-top: 0.9rem;
+        padding: 0.7rem 0.85rem;
+        border-radius: 10px;
+        font-size: 0.88rem;
+      }
+
+      .alert.error {
+        background: var(--err-bg);
+        color: var(--err-text);
+      }
+
+      .alert.warn {
+        background: var(--warn-bg);
+        color: var(--warn-text);
+      }
+
+      .result {
+        margin-top: 1.3rem;
+        padding-top: 1.2rem;
+        border-top: 1px solid var(--border);
+        text-align: center;
+      }
+
+      .qr-frame {
+        display: inline-block;
+        background: #fff;
+        padding: 0.7rem;
+        border-radius: 12px;
+        border: 1px solid #d7dee8;
+        margin-bottom: 0.85rem;
+      }
+
+      .qr-frame img {
+        display: block;
+        width: 230px;
+        height: 230px;
+      }
+
+      .badge {
+        display: inline-block;
+        margin: 0.45rem 0 0.75rem;
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .badge.SENT {
+        background: var(--ok-bg);
+        color: var(--ok-text);
+      }
+
+      .badge.PENDING {
+        background: var(--warn-bg);
+        color: var(--warn-text);
+      }
+
+      .badge.FAILED {
+        background: var(--err-bg);
+        color: var(--err-text);
+      }
+
+      .meta {
+        margin: 0.2rem 0;
+        font-size: 0.92rem;
+      }
+
+      .token-box {
+        margin-top: 0.75rem;
+        padding: 0.55rem 0.65rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.75rem;
+        word-break: break-all;
+        text-align: left;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <nav class="top-nav">
+        <a href="/">&larr; Home</a>
+        <a href="/scan">Scanner &rarr;</a>
+      </nav>
+
+      <h1>Generate QR Pass</h1>
+      <p class="subtitle">Commits the pass in PostgreSQL first, then sends email and renders the ES256 QR.</p>
+
+      <form id="issue-form" novalidate>
+        <label for="reg-number">Registration Number</label>
+        <input id="reg-number" type="text" placeholder="e.g. 22BCE0123" autocomplete="off" required />
+
+        <label for="holder-name">Full Name</label>
+        <input id="holder-name" type="text" placeholder="e.g. Aarav Sharma" autocomplete="off" required />
+
+        <label for="email">Student Email</label>
+        <input id="email" type="email" placeholder="name@example.edu.in" autocomplete="off" required />
+
+        <label for="event-code">Event Code</label>
+        <input id="event-code" type="text" value="VITOPIA26" autocomplete="off" required />
+
+        <button id="submit-btn" type="submit">Issue &amp; Generate QR</button>
+      </form>
+
+      <div id="error-box" class="alert error" role="alert" hidden></div>
+
+      <section id="result-box" class="result" aria-live="polite" hidden>
+        <div class="qr-frame">
+          <img id="qr-img" alt="Issued VITOPIA Entry QR Code" />
+        </div>
+        <p id="holder-display" style="font-size: 1.15rem; font-weight: 700; margin: 0 0 0.2rem;"></p>
+        <p id="reg-display" class="meta"></p>
+        <p id="pass-id-display" class="meta"></p>
+        <div id="email-badge" class="badge PENDING"></div>
+        <div id="email-note" class="alert warn" hidden></div>
+
+        <a id="download-link" class="btn-link" download="vitopia-pass.png">Download QR (PNG)</a>
+        <div id="token-box" class="token-box" hidden></div>
+        <button id="copy-token-btn" type="button" class="secondary" hidden>Copy QR Token</button>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById('issue-form');
+      const regInput = document.getElementById('reg-number');
+      const nameInput = document.getElementById('holder-name');
+      const emailInput = document.getElementById('email');
+      const eventInput = document.getElementById('event-code');
+      const submitBtn = document.getElementById('submit-btn');
+      const errorBox = document.getElementById('error-box');
+      const resultBox = document.getElementById('result-box');
+      const qrImg = document.getElementById('qr-img');
+      const holderDisplay = document.getElementById('holder-display');
+      const regDisplay = document.getElementById('reg-display');
+      const passIdDisplay = document.getElementById('pass-id-display');
+      const emailBadge = document.getElementById('email-badge');
+      const emailNote = document.getElementById('email-note');
+      const downloadLink = document.getElementById('download-link');
+      const tokenBox = document.getElementById('token-box');
+      const copyTokenBtn = document.getElementById('copy-token-btn');
+
+      let currentToken = '';
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.hidden = false;
+        resultBox.hidden = true;
+      }
+
+      copyTokenBtn.addEventListener('click', async () => {
+        if (!currentToken) return;
+        try {
+          await navigator.clipboard.writeText(currentToken);
+          copyTokenBtn.textContent = 'Copied!';
+          setTimeout(() => { copyTokenBtn.textContent = 'Copy QR Token'; }, 1500);
+        } catch {
+          copyTokenBtn.textContent = 'Select & copy token above';
+        }
+      });
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        errorBox.hidden = true;
+        resultBox.hidden = true;
+        emailNote.hidden = true;
+        currentToken = '';
+
+        const payload = {
+          reg_number: regInput.value.trim().toUpperCase(),
+          holder_name: nameInput.value.trim(),
+          email: emailInput.value.trim(),
+          event_code: eventInput.value.trim().toUpperCase(),
+        };
+
+        if (!payload.reg_number || !payload.holder_name || !payload.email || !payload.event_code) {
+          showError('Please fill in all fields.');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Generating...';
+
+        try {
+          const issueRes = await fetch('/api/passes/issue', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const issueData = await issueRes.json().catch(() => ({}));
+
+          if (!issueRes.ok) {
+            showError(issueData.message || 'Could not issue pass.');
+            return;
+          }
+
+          const pass = issueData.pass || {};
+          const emailStatus = issueData.email_status || pass.email_status || 'PENDING';
+
+          const dlUrl =
+            '/api/passes/download?reg_number=' +
+            encodeURIComponent(pass.reg_number || payload.reg_number) +
+            '&event_code=' +
+            encodeURIComponent(pass.event_code || payload.event_code);
+          const dlRes = await fetch(dlUrl, { headers: { Accept: 'application/json' } });
+          const dlData = await dlRes.json().catch(() => ({}));
+
+          if (!dlRes.ok) {
+            showError(dlData.message || 'Pass saved, but QR download failed.');
+            return;
+          }
+
+          qrImg.src = dlData.qr_data_url;
+          holderDisplay.textContent = dlData.holder_name;
+          regDisplay.textContent = dlData.reg_number + ' • ' + dlData.event_code;
+          passIdDisplay.textContent = 'Pass ID: ' + dlData.pass_id;
+
+          emailBadge.textContent = 'Email: ' + emailStatus;
+          emailBadge.className = 'badge ' + emailStatus;
+
+          if (emailStatus === 'FAILED') {
+            emailNote.textContent =
+              'Pass is safely saved in DB. Email relay failed' +
+              (issueData.email_error ? ': ' + issueData.email_error : '. You can retry later.');
+            emailNote.hidden = false;
+          }
+
+          downloadLink.href = dlData.qr_data_url;
+          downloadLink.download = 'vitopia-pass-' + dlData.reg_number + '.png';
+
+          if (typeof dlData.qr_token === 'string' && dlData.qr_token.length > 0) {
+            currentToken = dlData.qr_token;
+            tokenBox.textContent = currentToken;
+            tokenBox.hidden = false;
+            copyTokenBtn.hidden = false;
+          } else {
+            tokenBox.hidden = true;
+            copyTokenBtn.hidden = true;
+          }
+
+          resultBox.hidden = false;
+        } catch {
+          showError('Network error. Confirm the server is reachable.');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Issue & Generate QR';
+        }
+      });
+    </script>
+  </body>
+</html>

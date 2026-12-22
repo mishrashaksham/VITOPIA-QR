@@ -231,6 +231,10 @@
         </div>
       </header>
 
+      <div id="insecure-banner" class="card status-card yellow" style="font-size: 0.85rem; font-weight: 600;" hidden>
+        Camera &amp; torch require HTTPS (use ngrok http 3000 for testing or local HTTPS on event day). Use manual token paste below.
+      </div>
+
       <section id="result-card" class="card status-card" aria-live="assertive" hidden>
         <p id="outcome-title" class="outcome-title"></p>
         <p id="outcome-detail" class="meta"></p>
@@ -729,6 +733,10 @@
 
       initPrefs();
       renderQueue();
+      const insecureBanner = document.getElementById('insecure-banner');
+      if (insecureBanner && !window.isSecureContext) {
+        insecureBanner.hidden = false;
+      }
       detectBarcodeSupport().then((det) => {
         if (!det) {
           camNote.textContent = 'BarcodeDetector unavailable here — use manual token paste fallback (supported on Android Chrome over HTTPS/localhost).';

@@ -4,7 +4,7 @@ import { createServer, type IncomingMessage, type ServerResponse, type Server } 
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { closePool, query } from './db/pool.js';
-import { issueAndEmailPass } from './mail/vitapMailer.js';
+import { issueAndEmailPass, type IssueAndEmailResult } from './mail/vitapMailer.js';
 import {
   PassNotFoundError,
   RejectedScanReplayError,
@@ -18,6 +18,7 @@ import {
   type AdminSummary,
   type ClaimPassInput,
   type ClaimPassResult,
+  type CreatePassInput,
   type ManualOverrideInput,
   type ManualOverrideResult,
   type PassRecord,
@@ -30,7 +31,7 @@ import { signPassToken, verifyPassToken, type VerifyPassTokenResult } from './qr
 
 const MAX_BODY_BYTES = 64 * 1024;
 const BASIC_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const ALLOWED_HTML_FILES = new Set(['pass.html', 'scan.html', 'admin.html']);
+const ALLOWED_HTML_FILES = new Set(['index.html', 'generate.html', 'pass.html', 'scan.html', 'admin.html']);
 
 const CANDIDATE_PUBLIC_DIRS = [
   fileURLToPath(new URL('../public', import.meta.url)),
@@ -38,6 +39,7 @@ const CANDIDATE_PUBLIC_DIRS = [
 ];
 
 export interface ServerDeps {
+  issueAndEmailPass?: (input: CreatePassInput) => Promise<IssueAndEmailResult>;
   findPassByRegAndEvent?: (regNumber: string, eventCode?: string) => Promise<PassRecord | null>;
   getPassByRegNumber?: (regNumber: string) => Promise<PassRecord | null>;
   signToken?: (passId: string) => string;
@@ -226,6 +228,16 @@ async function handleRequest(
   const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
   const pathname = url.pathname;
 
+  if (method === 'GET' && pathname === '/') {
+    serveStaticHtml(res, 'index.html');
+    return;
+  }
+
+  if (method === 'GET' && pathname === '/generate') {
+    serveStaticHtml(res, 'generate.html');
+    return;
+  }
+
   if (method === 'GET' && pathname === '/pass') {
     serveStaticHtml(res, 'pass.html');
     return;
@@ -268,7 +280,8 @@ async function handleRequest(
       throw new HttpError(400, 'INVALID_EMAIL', 'Field "email" must be a valid email address.');
     }
 
-    const result = await issueAndEmailPass({
+    const runIssue = deps.issueAndEmailPass ?? issueAndEmailPass;
+    const result = await runIssue({
       regNumber: requireString(body, 'reg_number'),
       holderName: requireString(body, 'holder_name'),
       email,
@@ -405,6 +418,7 @@ async function handleRequest(
       used: pass.used,
       revoked: pass.revoked,
       email_status: pass.email_status,
+      qr_token: token,
       qr_data_url: qrDataUrl,
     });
     return;

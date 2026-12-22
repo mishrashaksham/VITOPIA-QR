@@ -1,4 +1,4 @@
-# VITOPIA-QR — Prototype Backend, Gate UI & Verification Harness (Phases 1–4)
+# VITOPIA-QR — Prototype Backend, Gate UI & Access Guide (Phases 1–5)
 
 Node.js (TypeScript) + PostgreSQL backend prototype for the 3-lane LAN check-in flow.
 
@@ -132,10 +132,21 @@ npm run stress:scan -- --url http://127.0.0.1:3000 --passes ./drill-passes.json 
 npm run stress:scan -- --url http://127.0.0.1:3000 --passes ./drill-passes.json --mode retries --concurrency 20 --requests 60
 ```
 
+## Phase 5 Single-Port Access & Cross-Device Generate/Scan
+
+See [docs/PHASE5-ACCESS.md](./docs/PHASE5-ACCESS.md) for fast phone testing via `ngrok http 3000`, Windows Firewall rules for port `3000`, and offline local HTTPS options.
+
+```bash
+# Print active LAN IPv4 URLs for /, /generate, /pass, /scan, /admin
+npm run lan:urls
+```
+
 ## API Endpoints
 
 | Method | Path | Body / Query | Notes |
 | --- | --- | --- | --- |
+| `GET` | `/` | — | Single-port landing page linking to `/generate`, `/pass`, `/scan`, `/admin` |
+| `GET` | `/generate` | — | Cross-device pass generator page (`public/generate.html`) |
 | `GET` | `/health` | — | DB ping + current IST entry window status |
 | `GET` | `/pass` | — | Minimal mobile-friendly lost-pass re-download page (`public/pass.html`) |
 | `GET` | `/scan` | — | Mobile-first gate scanner page (`public/scan.html`, `BarcodeDetector` + torch + retry queue) |

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VITOPIA-QR</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f6f9;
+        --card: #ffffff;
+        --text: #141b24;
+        --muted: #526071;
+        --border: #d7dee8;
+        --accent: #1a56db;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f141b;
+          --card: #18202c;
+          --text: #f1f5f9;
+          --muted: #9aa7b8;
+          --border: #2c384a;
+          --accent: #3b82f6;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 2rem 1rem;
+      }
+
+      .wrap {
+        width: 100%;
+        max-width: 440px;
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.5rem;
+      }
+
+      .subtitle {
+        margin: 0 0 0.5rem;
+        font-size: 0.92rem;
+        color: var(--muted);
+      }
+
+      .link-card {
+        display: block;
+        text-decoration: none;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1rem 1.1rem;
+      }
+
+      .link-card:hover {
+        border-color: var(--accent);
+      }
+
+      .link-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-bottom: 0.2rem;
+      }
+
+      .link-desc {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div>
+        <h1>VITOPIA-QR</h1>
+        <p class="subtitle">Single-port LAN prototype &bull; Entry window 7:00 PM &ndash; 9:00 PM IST</p>
+      </div>
+
+      <a class="link-card" href="/generate">
+        <div class="link-title">Generate Pass</div>
+        <div class="link-desc">Issue a new ES256 QR pass (DB-first) and copy or download it.</div>
+      </a>
+
+      <a class="link-card" href="/pass">
+        <div class="link-title">Re-download Pass</div>
+        <div class="link-desc">Student lost-pass lookup by Registration Number.</div>
+      </a>
+
+      <a class="link-card" href="/scan">
+        <div class="link-title">Gate Scanner</div>
+        <div class="link-desc">Lane check-in scanner (BarcodeDetector, torch, reject rollback, retry queue).</div>
+      </a>
+
+      <a class="link-card" href="/admin">
+        <div class="link-title">Admin &amp; Help Desk</div>
+        <div class="link-desc">Live summary counts, pass lookup, revoke, and gated override.</div>
+      </a>
+    </main>
+  </body>
+</html>
