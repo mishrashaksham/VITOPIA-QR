@@ -4,7 +4,7 @@ import { createServer, type IncomingMessage, type ServerResponse, type Server } 
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { closePool, query } from './db/pool.js';
-import { issueAndEmailPass, type IssueAndEmailResult } from './mail/vitapMailer.js';
+import { issueAndEmailPass, sanitizeEmailError, type IssueAndEmailResult } from './mail/vitapMailer.js';
 import {
   PassNotFoundError,
   RejectedScanReplayError,
@@ -292,7 +292,7 @@ async function handleRequest(
       pass: formatPassSummary(result.pass),
       email_status: result.emailStatus,
       ...(result.messageId ? { message_id: result.messageId } : {}),
-      ...(result.error ? { email_error: result.error } : {}),
+      ...(result.error ? { email_error: sanitizeEmailError(result.error) } : {}),
     });
     return;
   }

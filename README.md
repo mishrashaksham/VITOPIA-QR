@@ -1,4 +1,4 @@
-# VITOPIA-QR — Prototype Backend, Gate UI & Access Guide (Phases 1–5)
+# VITOPIA-QR — Prototype Backend, Gate UI & Mail Delivery (Phases 1–6)
 
 Node.js (TypeScript) + PostgreSQL backend prototype for the 3-lane LAN check-in flow.
 
@@ -140,6 +140,32 @@ See [docs/PHASE5-ACCESS.md](./docs/PHASE5-ACCESS.md) for fast phone testing via 
 # Print active LAN IPv4 URLs for /, /generate, /pass, /scan, /admin
 npm run lan:urls
 ```
+
+## Phase 6 Live Pass Email Delivery & SMTP Setup
+
+Emails are sent as mobile-friendly **HTML + plain-text** multipart messages containing the holder name, registration number, event code, pass ID, an **inline CID QR PNG**, a **downloadable backup attachment** (`vitopia-pass-<reg_number>.png`), entry instructions (7:00 PM–9:00 PM IST, no re-entry, college ID required, screenshot reminder), and an optional `<PUBLIC_BASE_URL>/pass` re-download link.
+
+### Prototype testing with Gmail App Password
+
+1. Enable **2-Step Verification** on the Google account used for testing.
+2. Create a 16-character **App Password** (Google Account → Security → App passwords).
+3. Copy the commented Gmail block in `.env.example` into `.env`:
+   - `SMTP_HOST=smtp.gmail.com`
+   - `SMTP_PORT=587`, `SMTP_SECURE=false`, `SMTP_REQUIRE_TLS=true`
+   - `SMTP_USER=<your-gmail>`, `SMTP_PASS=<app-password>` (never commit `.env`)
+   - `SMTP_FROM="VITOPIA-QR Prototype <<your-gmail>>"`
+   - Optionally set `PUBLIC_BASE_URL=https://<your-ngrok-or-lan-url>` to include the `/pass` re-download link.
+4. Verify connectivity (and optionally send one test email):
+
+```bash
+# Verify SMTP login/TLS without printing secrets
+npm run check:smtp
+
+# Verify SMTP and send a single test email
+npm run check:smtp -- --to your.inbox@example.com
+```
+
+To switch to the **VIT-AP mail relay** on event day, update only the `SMTP_*` env vars — no code changes are needed. Failed pass emails stay safely saved in PostgreSQL with `email_status='FAILED'` and can be resent with `npm run retry:emails`.
 
 ## API Endpoints
 

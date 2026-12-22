@@ -158,6 +158,11 @@
         color: var(--warn-text);
       }
 
+      .alert.ok {
+        background: var(--ok-bg);
+        color: var(--ok-text);
+      }
+
       .result {
         margin-top: 1.3rem;
         padding-top: 1.2rem;
@@ -366,10 +371,21 @@
           emailBadge.textContent = 'Email: ' + emailStatus;
           emailBadge.className = 'badge ' + emailStatus;
 
-          if (emailStatus === 'FAILED') {
+          if (emailStatus === 'SENT') {
+            emailNote.textContent = 'Email sent successfully to the student inbox.';
+            emailNote.className = 'alert ok';
+            emailNote.hidden = false;
+          } else if (emailStatus === 'FAILED') {
             emailNote.textContent =
-              'Pass is safely saved in DB. Email relay failed' +
-              (issueData.email_error ? ': ' + issueData.email_error : '. You can retry later.');
+              'Pass is safely saved in DB. Email delivery failed' +
+              (issueData.email_error ? ': ' + issueData.email_error + '.' : '.') +
+              ' Retry later with: npm run retry:emails';
+            emailNote.className = 'alert warn';
+            emailNote.hidden = false;
+          } else {
+            emailNote.textContent =
+              'Pass is safely saved in DB with status PENDING. Send later with: npm run retry:emails';
+            emailNote.className = 'alert warn';
             emailNote.hidden = false;
           }
 
