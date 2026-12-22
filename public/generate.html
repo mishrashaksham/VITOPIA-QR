@@ -567,7 +567,6 @@
       const fd = formEl ? new FormData(formEl) : null;
       const regVal = String((fd && (fd.get("reg_number") || fd.get("regNumber"))) || (document.querySelector("[name=reg_number], #reg_number, #regNumber") || {}).value || (typeof issuedData !== "undefined" && issuedData && issuedData.reg_number) || "").trim();
       const evtVal = String((fd && (fd.get("event_code") || fd.get("eventCode"))) || (document.querySelector("[name=event_code], #event_code, #eventCode") || {}).value || (typeof issuedData !== "undefined" && issuedData && issuedData.event_code) || "").trim();
-      const formEl = document.querySelector("form");
       const inputs = Array.from(document.querySelectorAll("input"));
       const regVal = String(
         (document.querySelector("#reg_number, #regNumber, [name=reg_number], [name=regNumber]")?.value) ||
