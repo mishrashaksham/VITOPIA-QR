@@ -3,567 +3,491 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0b0c12" />
-    <title>VITOPIA '26 — Admin &amp; Help Desk</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Silkscreen:wght@400;700&family=Space+Mono:wght@400;700&family=Syne:wght@600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <title>VITOPIA-QR — Admin &amp; Help Desk</title>
     <style>
       :root {
-        --bg: #0b0c12;
-        --surface: #131622;
-        --ink: #101218;
-        --paper: #f4f5fa;
-        --white: #fff;
-        --muted: #9ba5ba;
-        --muted-dark: #555c6e;
-        --cobalt: #1f51e8;
-        --vermilion: #e83e19;
-        --yellow: #ffd43b;
-        --cyan: #00d1c1;
-        --rose: #ff3d9a;
-        --poster: "Anton", Impact, sans-serif;
-        --ui: "Syne", system-ui, sans-serif;
-        --serif: "Instrument Serif", Georgia, serif;
-        --mono: "Space Mono", monospace;
-        --pixel: "Silkscreen", monospace;
-      }
-      * { box-sizing: border-box; }
-      html, body { margin: 0; padding: 0; }
-      body { min-height: 100vh; background: var(--bg); color: #fff; font-family: var(--ui); }
-      a { color: inherit; text-decoration: none; }
-      .page { max-width: 1200px; margin: 0 auto; padding: 0 20px 56px; }
-
-      .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 18px 0 16px; }
-      .back-btn { font-family: var(--pixel); font-size: 9px; background: var(--vermilion); color: #fff; border: 2.5px solid var(--ink); padding: 8px 13px; box-shadow: 3px 3px 0 var(--yellow); }
-      .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 16px; }
-      .brand-mark { width: 28px; height: 28px; border-radius: 50%; background: var(--cobalt); border: 2px solid #fff; display: grid; place-items: center; font-family: var(--serif); font-style: italic; font-size: 16px; }
-      .desk-tag { font-family: var(--pixel); font-size: 8px; color: var(--ink); background: var(--yellow); border: 2.5px solid var(--ink); padding: 7px 10px; }
-
-      /* HEADER STRIP */
-      .ledger-head {
-        display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap;
-        padding-bottom: 14px; border-bottom: 3px solid #fff; margin-bottom: 18px;
-      }
-      .ledger-head h1 {
-        margin: 0; font-family: var(--poster); font-weight: 400;
-        font-size: clamp(36px, 5vw, 58px); line-height: .88; text-transform: uppercase;
-        letter-spacing: .01em;
-      }
-      .ledger-head h1 span { color: var(--yellow); }
-      .head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-      .win-pill {
-        font-family: var(--pixel); font-size: 8px; border: 2.5px solid var(--ink);
-        background: var(--cyan); color: var(--ink); padding: 7px 10px;
-        box-shadow: 3px 3px 0 var(--vermilion);
-      }
-      .refresh-btn {
-        font-family: var(--poster); font-size: 16px; letter-spacing: .04em;
-        background: var(--yellow); color: var(--ink); border: 2.5px solid var(--ink);
-        padding: 6px 14px; cursor: pointer; box-shadow: 3px 3px 0 var(--cobalt);
+        color-scheme: light dark;
+        --bg: #f4f6f9;
+        --card: #ffffff;
+        --text: #141b24;
+        --muted: #526071;
+        --border: #d7dee8;
+        --accent: #1a56db;
+        --danger: #dc2626;
+        --ok-bg: #e6f6ec;
+        --ok-text: #14532d;
+        --err-bg: #fee2e2;
+        --err-text: #991b1b;
       }
 
-      /* MTV / SEDONA COLOR-BLOCK SCOREBOARD */
-      .score-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
-      .score-card {
-        position: relative; overflow: hidden;
-        border: 3px solid var(--ink); border-radius: 6px; padding: 16px 14px 14px;
-        box-shadow: 6px 6px 0 var(--ink);
-        color: var(--ink);
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f141b;
+          --card: #18202c;
+          --text: #f1f5f9;
+          --muted: #9aa7b8;
+          --border: #2c384a;
+          --accent: #3b82f6;
+          --ok-bg: #11301f;
+          --ok-text: #86efac;
+          --err-bg: #3a1414;
+          --err-text: #fca5a5;
+        }
       }
-      .score-card::after {
-        content: ""; position: absolute; right: -12px; bottom: -12px;
-        width: 64px; height: 64px; border-radius: 50%;
-        background: rgba(0,0,0,.12); pointer-events: none;
-      }
-      .sc-total { background: var(--yellow); }
-      .sc-used { background: var(--cyan); }
-      .sc-revoked { background: var(--vermilion); color: #fff; }
-      .sc-rem { background: var(--cobalt); color: #fff; }
 
-      .score-card span { display: block; font-family: var(--pixel); font-size: 8px; text-transform: uppercase; margin-bottom: 6px; }
-      .score-card strong { display: block; font-family: var(--poster); font-weight: 400; font-size: clamp(36px, 4.4vw, 54px); line-height: .85; }
-      .score-sub { margin-top: 6px; font-family: var(--mono); font-size: 8.5px; font-weight: 700; opacity: .85; }
+      * {
+        box-sizing: border-box;
+      }
 
-      /* LANE MANIFEST STRIP */
-      .lanes-card {
-        background: var(--paper); color: var(--ink);
-        border: 3px solid var(--ink); border-radius: 8px; padding: 14px 16px;
-        box-shadow: 6px 6px 0 var(--vermilion);
-        margin-bottom: 20px;
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        padding: 1rem;
       }
-      .lanes-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-family: var(--pixel); font-size: 8px; text-transform: uppercase; }
-      .lanes-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-      .lane-tile {
-        border: 2.5px solid var(--ink); padding: 10px 12px;
-        display: flex; justify-content: space-between; align-items: center;
-        background: #fff;
-      }
-      .lane-tile strong { font-family: var(--poster); font-size: 22px; display: block; line-height: .95; }
-      .lane-nums { font-family: var(--mono); font-size: 10px; font-weight: 700; text-align: right; line-height: 1.45; }
-      .lane-empty { font-family: var(--mono); font-size: 11px; color: var(--muted-dark); }
 
-      /* DESK PANELS */
-      .two-panels { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; align-items: start; }
-      .paper-panel {
-        background: var(--paper); color: var(--ink);
-        border: 3px solid var(--ink); border-radius: 8px; padding: 16px;
-        box-shadow: 7px 7px 0 var(--yellow), 7px 7px 0 2.5px var(--ink);
-        display: grid; gap: 12px; align-content: start;
+      .wrap {
+        max-width: 780px;
+        margin: 0 auto;
+        display: grid;
+        gap: 1rem;
       }
-      .paper-panel h2 { margin: 0; font-family: var(--poster); font-weight: 400; font-size: 28px; text-transform: uppercase; border-bottom: 2px solid var(--ink); padding-bottom: 6px; }
-      .paper-panel label { display: block; font-family: var(--mono); font-size: 8px; font-weight: 700; text-transform: uppercase; color: var(--muted-dark); margin-bottom: 4px; }
-      .paper-panel input { width: 100%; height: 42px; padding: 0 10px; border: 2.5px solid var(--ink); background: #fff; font-family: var(--mono); font-size: 12px; font-weight: 700; outline: none; }
-      .paper-panel input:focus { background: #fff9db; }
-      .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
 
-      .p-btn {
-        height: 42px; padding: 0 16px; background: var(--ink); color: var(--yellow);
-        border: 2.5px solid var(--ink); font-family: var(--poster); font-size: 17px;
-        letter-spacing: .04em; cursor: pointer; text-transform: uppercase;
-        box-shadow: 3px 3px 0 var(--vermilion);
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1rem 1.1rem;
       }
-      .p-btn.blue { background: var(--cobalt); color: #fff; box-shadow: 3px 3px 0 var(--ink); }
-      .p-btn.red { background: var(--vermilion); color: #fff; box-shadow: 3px 3px 0 var(--ink); }
-      .p-btn:disabled { opacity: .45; cursor: not-allowed; }
 
-      .details-box {
-        border: 2.5px solid var(--ink); padding: 10px 12px; background: #fff;
-        font-family: var(--mono); font-size: 11px; font-weight: 700; line-height: 1.55;
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
       }
-      .msg { padding: 8px 11px; font-family: var(--mono); font-size: 10.5px; font-weight: 700; border: 2.5px solid var(--ink); }
-      .msg.ok { background: var(--cyan); color: var(--ink); }
-      .msg.err { background: #ffd9cf; color: #7a1a06; }
-      .qr-mini { width: 146px; border: 2.5px solid var(--ink); padding: 5px; background: #fff; margin-top: 8px; display: block; box-shadow: 3px 3px 0 var(--ink); }
 
-      .override-box { border-top: 2.5px dashed rgba(17,19,26,.35); padding-top: 12px; display: grid; gap: 8px; }
-      .override-box[hidden] { display: none !important; }
-      .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      h1 {
+        margin: 0;
+        font-size: 1.3rem;
+      }
 
-      /* RIGHT NOTES PANEL — COLOR BLOCK */
-      .notes-panel {
-        border: 3px solid var(--ink); border-radius: 8px; overflow: hidden;
-        box-shadow: 7px 7px 0 var(--cobalt);
+      h2 {
+        margin: 0 0 0.6rem;
+        font-size: 1.05rem;
       }
-      .notes-top { background: var(--yellow); color: var(--ink); padding: 12px 16px; border-bottom: 3px solid var(--ink); font-family: var(--poster); font-size: 24px; text-transform: uppercase; }
-      .notes-list { background: #141726; display: grid; }
-      .note-row {
-        display: grid; grid-template-columns: 74px minmax(0, 1fr);
-        border-bottom: 1.5px solid rgba(255,255,255,.12);
-        font-family: var(--mono); font-size: 10.5px; line-height: 1.5;
-      }
-      .note-tag { padding: 10px; font-family: var(--pixel); font-size: 7.5px; display: grid; place-items: center; color: var(--ink); font-weight: 700; }
-      .nr1 .note-tag { background: var(--cyan); }
-      .nr2 .note-tag { background: var(--vermilion); color: #fff; }
-      .nr3 .note-tag { background: var(--yellow); }
-      .nr4 .note-tag { background: var(--rose); }
-      .note-body { padding: 10px 12px; color: #d9e0f5; }
-      .note-body strong { color: #fff; }
 
-      [hidden] { display: none !important; }
-      @media (max-width: 900px) {
-        .score-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .two-panels { grid-template-columns: 1fr; }
-        .lanes-grid { grid-template-columns: 1fr; }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(110px, 1fr));
+        gap: 0.65rem;
       }
-      @media (max-width: 480px) {
-        .grid-2 { grid-template-columns: 1fr; }
-        .row { grid-template-columns: 1fr; }
+
+      @media (max-width: 600px) {
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .stat {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 0.75rem;
+      }
+
+      .stat-label {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-bottom: 0.2rem;
+      }
+
+      .stat-value {
+        font-size: 1.5rem;
+        font-weight: 800;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 0.75rem;
+        font-size: 0.92rem;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 0.5rem 0.6rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 0.25rem;
+      }
+
+      input[type="text"],
+      input[type="password"] {
+        width: 100%;
+        padding: 0.6rem 0.7rem;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text);
+        font-size: 0.95rem;
+      }
+
+      button {
+        border: none;
+        border-radius: 8px;
+        padding: 0.6rem 0.9rem;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+        color: #fff;
+        background: var(--accent);
+      }
+
+      button.danger {
+        background: var(--danger);
+      }
+
+      button.secondary {
+        background: #475569;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.6rem;
+      }
+
+      .msg {
+        margin-top: 0.65rem;
+        padding: 0.6rem 0.75rem;
+        border-radius: 8px;
+        font-size: 0.88rem;
+      }
+
+      .msg.ok {
+        background: var(--ok-bg);
+        color: var(--ok-text);
+      }
+
+      .msg.err {
+        background: var(--err-bg);
+        color: var(--err-text);
+      }
+
+      .muted {
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
+      .details {
+        margin-top: 0.8rem;
+        padding-top: 0.8rem;
+        border-top: 1px solid var(--border);
+        display: grid;
+        gap: 0.5rem;
+      }
+
+      [hidden] {
+        display: none !important;
       }
     </style>
   </head>
   <body>
-    <div class="page">
-      <header class="topbar">
-        <a class="back-btn" href="/">← ALL DESKS</a>
-        <a class="brand" href="/"><span class="brand-mark">V</span><span>VITOPIA '26</span></a>
-        <div class="desk-tag">DESK 04 / ADMIN &amp; HELP DESK</div>
+    <main class="wrap">
+      <header class="card row">
+        <div>
+          <h1>VITOPIA Admin &amp; Help Desk</h1>
+          <div id="updated-at" class="muted">Loading summary...</div>
+        </div>
+        <button id="refresh-btn" type="button" class="secondary">Refresh</button>
       </header>
 
-      <main>
-        <div class="ledger-head">
-          <h1>LIVE GATE <span>LEDGER</span></h1>
-          <div class="head-right">
-            <span id="win-pill" class="win-pill">LOADING WINDOW…</span>
-            <button id="refresh-btn" type="button" class="refresh-btn">REFRESH ↻</button>
+      <section class="card">
+        <h2>Live Entry Summary</h2>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-label">Total Passes</div>
+            <div id="stat-total" class="stat-value">-</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Used (Entered)</div>
+            <div id="stat-used" class="stat-value">-</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Revoked</div>
+            <div id="stat-revoked" class="stat-value">-</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Remaining</div>
+            <div id="stat-remaining" class="stat-value">-</div>
           </div>
         </div>
 
-        <section class="score-grid">
-          <div class="score-card sc-total">
-            <span>TOTAL PASSES</span>
-            <strong id="stat-total">-</strong>
-            <div class="score-sub">ISSUED IN DB</div>
-          </div>
-          <div class="score-card sc-used">
-            <span>ENTERED (USED)</span>
-            <strong id="stat-used">-</strong>
-            <div class="score-sub">SINGLE ENTRY CLAIMED</div>
-          </div>
-          <div class="score-card sc-revoked">
-            <span>REVOKED</span>
-            <strong id="stat-revoked">-</strong>
-            <div class="score-sub">VOID / BLOCKED</div>
-          </div>
-          <div class="score-card sc-rem">
-            <span>REMAINING</span>
-            <strong id="stat-remaining">-</strong>
-            <div class="score-sub">STILL ELIGIBLE</div>
-          </div>
-        </section>
+        <table>
+          <thead>
+            <tr>
+              <th>Lane</th>
+              <th>GRANTED</th>
+              <th>REJECTED</th>
+            </tr>
+          </thead>
+          <tbody id="lanes-body">
+            <tr><td colspan="3" class="muted">No lane activity yet.</td></tr>
+          </tbody>
+        </table>
+      </section>
 
-        <section class="lanes-card">
-          <div class="lanes-head">
-            <span>LANE MANIFEST // GRANTED vs REJECTED</span>
-            <span>LIVE POLL 5s</span>
+      <section class="card">
+        <h2>Lookup &amp; Actions</h2>
+        <form id="lookup-form" class="row" novalidate>
+          <div style="flex: 1; min-width: 180px;">
+            <label for="lookup-reg">Registration Number</label>
+            <input id="lookup-reg" type="text" placeholder="e.g. 22BCE0001" autocomplete="off" />
           </div>
-          <div id="lanes-body" class="lanes-grid">
-            <div class="lane-empty">Loading lane activity…</div>
+          <div style="align-self: flex-end;">
+            <button type="submit">Lookup</button>
           </div>
-        </section>
+        </form>
 
-        <div class="two-panels">
-          <section class="paper-panel">
-            <h2>LOOKUP &amp; REVOKE</h2>
-            <form id="lookup-form" class="row" novalidate>
+        <div id="action-msg" class="msg" hidden></div>
+
+        <div id="pass-details" class="details" hidden>
+          <div id="pass-summary" style="font-size: 0.92rem;"></div>
+
+          <form id="revoke-form" class="row" novalidate>
+            <div style="flex: 1; min-width: 180px;">
+              <label for="revoke-reason">Revoke Reason</label>
+              <input id="revoke-reason" type="text" placeholder="Duplicate / lost pass" />
+            </div>
+            <div style="align-self: flex-end;">
+              <button id="revoke-btn" type="submit" class="danger">Revoke Pass</button>
+            </div>
+          </form>
+
+          <form id="override-form" class="details" hidden novalidate>
+            <h2 style="margin: 0;">Manual Check-In Override</h2>
+            <div class="grid-2">
               <div>
-                <label for="lookup-reg">Registration Number</label>
-                <input id="lookup-reg" type="text" placeholder="22BCE7042" autocomplete="off" />
+                <label for="override-token">Admin Override Token</label>
+                <input id="override-token" type="password" autocomplete="off" />
               </div>
-              <button type="submit" class="p-btn blue">FIND</button>
-            </form>
-
-            <div id="action-msg" class="msg" hidden></div>
-
-            <div id="pass-details" hidden style="display:grid;gap:10px">
-              <div id="pass-summary" class="details-box"></div>
               <div>
-                <button id="load-qr-btn" type="button" class="p-btn blue" style="height:36px;font-size:14px">LOAD QR PREVIEW</button>
-                <img id="admin-qr" class="qr-mini" alt="Pass QR" hidden />
-              </div>
-
-              <div>
-                <label for="revoke-reason">Revoke Reason</label>
-                <div class="row">
-                  <input id="revoke-reason" type="text" placeholder="Duplicate / lost / disciplinary hold" />
-                  <button id="revoke-btn" type="button" class="p-btn red">REVOKE</button>
-                </div>
-              </div>
-
-              <div id="override-box" class="override-box" hidden>
-                <h2 style="font-size:20px;margin:0">MANUAL CHECK-IN OVERRIDE</h2>
-                <div class="grid-2">
-                  <div>
-                    <label for="override-token">Admin Override Token</label>
-                    <input id="override-token" type="password" autocomplete="off" placeholder="x-admin-token" />
-                  </div>
-                  <div>
-                    <label for="override-lane">Lane / Desk</label>
-                    <input id="override-lane" type="text" value="HELP_DESK" />
-                  </div>
-                </div>
-                <div>
-                  <label for="override-reason">Override Reason (logged in scan_logs)</label>
-                  <input id="override-reason" type="text" placeholder="Verified physical ID at help desk" />
-                </div>
-                <button id="override-btn" type="button" class="p-btn" style="box-shadow:3px 3px 0 var(--cobalt)">GRANT OVERRIDE ▶</button>
+                <label for="override-lane">Lane / Desk</label>
+                <input id="override-lane" type="text" value="HELP_DESK" />
               </div>
             </div>
-          </section>
-
-          <section class="notes-panel">
-            <div class="notes-top">OPERATOR RULES</div>
-            <div class="notes-list">
-              <div class="note-row nr1">
-                <div class="note-tag">POLL</div>
-                <div class="note-body"><strong>5-SECOND AUTO REFRESH</strong> — summary counts and lane totals update continuously.</div>
-              </div>
-              <div class="note-row nr2">
-                <div class="note-tag">REVOKE</div>
-                <div class="note-body"><strong>INSTANT BLOCK</strong> — revoking marks the pass void and blocks future downloads &amp; scans.</div>
-              </div>
-              <div class="note-row nr3">
-                <div class="note-tag">OVERRIDE</div>
-                <div class="note-body"><strong>GATED ACTION</strong> — requires <code>ADMIN_OVERRIDE_TOKEN</code> on server and an unused, non-revoked pass.</div>
-              </div>
-              <div class="note-row nr4">
-                <div class="note-tag">PRIVACY</div>
-                <div class="note-body"><strong>NO EMAIL EXPOSED</strong> — admin lookup never returns student email or signing keys.</div>
-              </div>
+            <div>
+              <label for="override-reason">Override Reason (logged in scan_logs)</label>
+              <input id="override-reason" type="text" placeholder="Verified ID at help desk" />
             </div>
-          </section>
+            <div>
+              <button type="submit">Grant Manual Override</button>
+            </div>
+          </form>
         </div>
-      </main>
-    </div>
+      </section>
+    </main>
 
     <script>
-      (function () {
-        const refreshBtn = document.getElementById('refresh-btn');
-        const winPill = document.getElementById('win-pill');
-        const statTotal = document.getElementById('stat-total');
-        const statUsed = document.getElementById('stat-used');
-        const statRevoked = document.getElementById('stat-revoked');
-        const statRemaining = document.getElementById('stat-remaining');
-        const lanesBody = document.getElementById('lanes-body');
-        const lookupForm = document.getElementById('lookup-form');
-        const lookupReg = document.getElementById('lookup-reg');
-        const actionMsg = document.getElementById('action-msg');
-        const passDetails = document.getElementById('pass-details');
-        const passSummary = document.getElementById('pass-summary');
-        const loadQrBtn = document.getElementById('load-qr-btn');
-        const adminQr = document.getElementById('admin-qr');
-        const revokeReason = document.getElementById('revoke-reason');
-        const revokeBtn = document.getElementById('revoke-btn');
-        const overrideBox = document.getElementById('override-box');
-        const overrideToken = document.getElementById('override-token');
-        const overrideLane = document.getElementById('override-lane');
-        const overrideReason = document.getElementById('override-reason');
-        const overrideBtn = document.getElementById('override-btn');
+      const updatedAt = document.getElementById('updated-at');
+      const refreshBtn = document.getElementById('refresh-btn');
+      const statTotal = document.getElementById('stat-total');
+      const statUsed = document.getElementById('stat-used');
+      const statRevoked = document.getElementById('stat-revoked');
+      const statRemaining = document.getElementById('stat-remaining');
+      const lanesBody = document.getElementById('lanes-body');
+      const lookupForm = document.getElementById('lookup-form');
+      const lookupReg = document.getElementById('lookup-reg');
+      const actionMsg = document.getElementById('action-msg');
+      const passDetails = document.getElementById('pass-details');
+      const passSummary = document.getElementById('pass-summary');
+      const revokeForm = document.getElementById('revoke-form');
+      const revokeReason = document.getElementById('revoke-reason');
+      const revokeBtn = document.getElementById('revoke-btn');
+      const overrideForm = document.getElementById('override-form');
+      const overrideToken = document.getElementById('override-token');
+      const overrideLane = document.getElementById('override-lane');
+      const overrideReason = document.getElementById('override-reason');
 
-        const isDemo = location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
-        let currentPass = null;
-        let overrideEnabled = true;
+      let currentPass = null;
+      let overrideEnabled = false;
 
-        function setMsg(txt, kind) {
-          actionMsg.textContent = txt;
-          actionMsg.className = 'msg ' + kind;
-          actionMsg.hidden = false;
+      function setMsg(text, kind) {
+        actionMsg.textContent = text;
+        actionMsg.className = 'msg ' + kind;
+        actionMsg.hidden = false;
+      }
+
+      function renderPass(pass) {
+        currentPass = pass;
+        passDetails.hidden = false;
+        passSummary.textContent = '';
+
+        const lines = [
+          'Name: ' + pass.holder_name,
+          'Reg No: ' + pass.reg_number + ' | Event: ' + pass.event_code,
+          'Pass ID: ' + pass.pass_id,
+          'Used: ' + (pass.used ? 'YES (' + (pass.used_lane || '?') + ')' : 'NO') +
+            ' | Revoked: ' + (pass.revoked ? 'YES' : 'NO') +
+            ' | Email Status: ' + pass.email_status,
+        ];
+        lines.forEach((line) => {
+          const p = document.createElement('div');
+          p.textContent = line;
+          passSummary.appendChild(p);
+        });
+
+        revokeBtn.disabled = Boolean(pass.revoked);
+        overrideForm.hidden = !overrideEnabled || pass.used || pass.revoked;
+      }
+
+      async function loadSummary() {
+        try {
+          const res = await fetch('/api/admin/summary', { headers: { Accept: 'application/json' } });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+
+          statTotal.textContent = String(data.total_passes);
+          statUsed.textContent = String(data.used_count);
+          statRevoked.textContent = String(data.revoked_count);
+          statRemaining.textContent = String(data.remaining_count);
+          overrideEnabled = Boolean(data.override_enabled);
+          if (currentPass) {
+            overrideForm.hidden = !overrideEnabled || currentPass.used || currentPass.revoked;
+          }
+
+          lanesBody.textContent = '';
+          const lanes = Array.isArray(data.lanes) ? data.lanes : [];
+          if (lanes.length === 0) {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = 3;
+            td.className = 'muted';
+            td.textContent = 'No lane activity yet.';
+            tr.appendChild(td);
+            lanesBody.appendChild(tr);
+          } else {
+            lanes.forEach((lane) => {
+              const tr = document.createElement('tr');
+              [lane.lane_id, String(lane.granted_count), String(lane.rejected_count)].forEach((val) => {
+                const td = document.createElement('td');
+                td.textContent = val;
+                tr.appendChild(td);
+              });
+              lanesBody.appendChild(tr);
+            });
+          }
+
+          const win = data.entry_window
+            ? ' | Window: ' + data.entry_window.windowStart + '-' + data.entry_window.windowEnd +
+              ' ' + data.entry_window.timeZone + ' (' + (data.entry_window.open ? 'OPEN' : 'CLOSED') + ')'
+            : '';
+          updatedAt.textContent = 'Updated ' + new Date().toLocaleTimeString() + win;
+        } catch {
+          updatedAt.textContent = 'Failed to refresh summary.';
+        }
+      }
+
+      lookupForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        actionMsg.hidden = true;
+        passDetails.hidden = true;
+        currentPass = null;
+
+        const reg = lookupReg.value.trim().toUpperCase();
+        if (!reg) {
+          setMsg('Enter a Registration Number.', 'err');
+          return;
         }
 
-        function renderPass(pass) {
-          currentPass = pass;
-          passDetails.hidden = false;
-          adminQr.hidden = true;
-          passSummary.innerHTML = '';
+        try {
+          const res = await fetch('/api/passes/lookup?reg_number=' + encodeURIComponent(reg));
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            setMsg(data.message || 'Pass not found.', 'err');
+            return;
+          }
+          renderPass(data.pass);
+        } catch {
+          setMsg('Network error during lookup.', 'err');
+        }
+      });
 
-          const rows = [
-            'Holder: ' + (pass.holder_name || '—'),
-            'Reg No: ' + (pass.reg_number || '—') + ' | Event: ' + (pass.event_code || '—'),
-            'Pass ID: ' + (pass.pass_id || '—'),
-            'Used: ' + (pass.used ? 'YES (' + (pass.used_lane || '?') + ')' : 'NO') +
-              ' | Revoked: ' + (pass.revoked ? 'YES' : 'NO') +
-              ' | Email: ' + (pass.email_status || '—'),
-          ];
-          rows.forEach(function (line) {
-            const d = document.createElement('div');
-            d.textContent = line;
-            passSummary.appendChild(d);
+      revokeForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!currentPass) return;
+        const reason = revokeReason.value.trim();
+        if (!reason) {
+          setMsg('Enter a revoke reason.', 'err');
+          return;
+        }
+
+        try {
+          const res = await fetch('/api/passes/' + encodeURIComponent(currentPass.pass_id) + '/revoke', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reason, lane_id: 'ADMIN' }),
           });
-
-          revokeBtn.disabled = Boolean(pass.revoked);
-          overrideBox.hidden = !overrideEnabled || Boolean(pass.used) || Boolean(pass.revoked);
-        }
-
-        function renderLanes(lanes) {
-          lanesBody.innerHTML = '';
-          if (!lanes || !lanes.length) {
-            lanesBody.innerHTML = '<div class="lane-empty">No lane activity yet.</div>';
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            setMsg(data.message || 'Revoke failed.', 'err');
             return;
           }
-          lanes.forEach(function (lane) {
-            const tile = document.createElement('div');
-            tile.className = 'lane-tile';
-            tile.innerHTML =
-              '<div><span style="font-family:var(--pixel);font-size:7px">LANE</span><strong>' + lane.lane_id + '</strong></div>' +
-              '<div class="lane-nums"><div style="color:#0d8f5a">GRANTED: ' + lane.granted_count + '</div>' +
-              '<div style="color:var(--vermilion)">REJECTED: ' + lane.rejected_count + '</div></div>';
-            lanesBody.appendChild(tile);
+          renderPass(data.pass);
+          revokeReason.value = '';
+          setMsg('Pass revoked.', 'ok');
+          loadSummary();
+        } catch {
+          setMsg('Network error during revoke.', 'err');
+        }
+      });
+
+      overrideForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!currentPass) return;
+        const token = overrideToken.value.trim();
+        const reason = overrideReason.value.trim();
+        const laneId = overrideLane.value.trim() || 'HELP_DESK';
+        if (!token || !reason) {
+          setMsg('Admin override token and reason are required.', 'err');
+          return;
+        }
+
+        try {
+          const res = await fetch('/api/admin/override', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-admin-token': token,
+            },
+            body: JSON.stringify({ pass_id: currentPass.pass_id, lane_id: laneId, reason }),
           });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            setMsg(data.message || data.outcome || 'Override failed.', 'err');
+            return;
+          }
+          renderPass(data.pass);
+          overrideReason.value = '';
+          setMsg('Manual check-in override granted and logged.', 'ok');
+          loadSummary();
+        } catch {
+          setMsg('Network error during override.', 'err');
         }
+      });
 
-        async function loadSummary() {
-          if (isDemo) {
-            statTotal.textContent = '1482';
-            statUsed.textContent = '914';
-            statRevoked.textContent = '27';
-            statRemaining.textContent = '541';
-            winPill.textContent = 'DEMO · WINDOW OPEN 19:00–21:00 IST';
-            renderLanes([
-              { lane_id: 'LANE-1', granted_count: 412, rejected_count: 3 },
-              { lane_id: 'LANE-2', granted_count: 318, rejected_count: 1 },
-              { lane_id: 'LANE-3', granted_count: 184, rejected_count: 0 },
-            ]);
-            return;
-          }
-
-          try {
-            const res = await fetch('/api/admin/summary', { headers: { Accept: 'application/json' } });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            const data = await res.json();
-
-            statTotal.textContent = String(data.total_passes ?? 0);
-            statUsed.textContent = String(data.used_count ?? 0);
-            statRevoked.textContent = String(data.revoked_count ?? 0);
-            statRemaining.textContent = String(data.remaining_count ?? 0);
-            overrideEnabled = Boolean(data.override_enabled);
-
-            const w = data.entry_window;
-            if (w) {
-              winPill.textContent =
-                'WINDOW ' + (w.open ? 'OPEN' : 'CLOSED') +
-                ' · ' + w.windowStart + '–' + w.windowEnd + ' ' + w.timeZone +
-                ' · NOW ' + w.timeLocal;
-            } else {
-              winPill.textContent = 'WINDOW UNKNOWN';
-            }
-
-            if (currentPass) {
-              overrideBox.hidden = !overrideEnabled || Boolean(currentPass.used) || Boolean(currentPass.revoked);
-            }
-
-            renderLanes(Array.isArray(data.lanes) ? data.lanes : []);
-          } catch (_) {
-            winPill.textContent = 'SUMMARY REFRESH FAILED';
-          }
-        }
-
-        lookupForm.addEventListener('submit', async function (ev) {
-          ev.preventDefault();
-          actionMsg.hidden = true;
-          passDetails.hidden = true;
-          currentPass = null;
-
-          const reg = lookupReg.value.trim().toUpperCase();
-          if (!reg) {
-            setMsg('Enter a Registration Number.', 'err');
-            return;
-          }
-
-          if (isDemo) {
-            renderPass({
-              pass_id: 'VTP7K2M9QX4A1B6C',
-              reg_number: reg,
-              holder_name: 'Ananya Deshmukh',
-              event_code: 'VIT-CULT-04',
-              used: false,
-              revoked: false,
-              used_lane: null,
-              email_status: 'SENT',
-            });
-            return;
-          }
-
-          try {
-            const res = await fetch('/api/passes/lookup?reg_number=' + encodeURIComponent(reg));
-            const data = await res.json().catch(function () { return {}; });
-            if (!res.ok) {
-              setMsg(data.message || 'Pass not found.', 'err');
-              return;
-            }
-            renderPass(data.pass);
-          } catch (_) {
-            setMsg('Network error during lookup.', 'err');
-          }
-        });
-
-        loadQrBtn.addEventListener('click', async function () {
-          if (!currentPass) return;
-          if (isDemo) {
-            adminQr.hidden = false;
-            adminQr.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-              '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="100%" height="100%" fill="#fff"/><text x="100" y="105" text-anchor="middle" font-family="monospace" font-size="14" fill="#101218">DEMO QR</text></svg>'
-            );
-            return;
-          }
-          try {
-            const res = await fetch('/api/passes/download?reg_number=' + encodeURIComponent(currentPass.reg_number));
-            const data = await res.json().catch(function () { return {}; });
-            if (res.ok && data.qr_data_url) {
-              adminQr.src = data.qr_data_url;
-              adminQr.hidden = false;
-            } else {
-              setMsg(data.message || 'Unable to load QR.', 'err');
-            }
-          } catch (_) {
-            setMsg('Network error loading QR.', 'err');
-          }
-        });
-
-        revokeBtn.addEventListener('click', async function () {
-          if (!currentPass) return;
-          const reason = revokeReason.value.trim();
-          if (!reason) {
-            setMsg('Enter a revoke reason.', 'err');
-            return;
-          }
-          if (isDemo) {
-            currentPass.revoked = true;
-            renderPass(currentPass);
-            setMsg('Demo pass revoked.', 'ok');
-            return;
-          }
-          revokeBtn.disabled = true;
-          try {
-            const res = await fetch('/api/passes/' + encodeURIComponent(currentPass.pass_id) + '/revoke', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-              body: JSON.stringify({ reason: reason, lane_id: 'ADMIN' }),
-            });
-            const data = await res.json().catch(function () { return {}; });
-            if (!res.ok) {
-              setMsg(data.message || 'Revoke failed.', 'err');
-              return;
-            }
-            renderPass(data.pass);
-            revokeReason.value = '';
-            setMsg('Pass revoked.', 'ok');
-            loadSummary();
-          } catch (_) {
-            setMsg('Network error during revoke.', 'err');
-          } finally {
-            revokeBtn.disabled = false;
-          }
-        });
-
-        overrideBtn.addEventListener('click', async function () {
-          if (!currentPass) return;
-          const token = overrideToken.value.trim();
-          const reason = overrideReason.value.trim();
-          const laneId = overrideLane.value.trim() || 'HELP_DESK';
-          if (!token || !reason) {
-            setMsg('Admin override token and reason are required.', 'err');
-            return;
-          }
-          if (isDemo) {
-            currentPass.used = true;
-            currentPass.used_lane = laneId;
-            renderPass(currentPass);
-            setMsg('Demo manual override granted.', 'ok');
-            return;
-          }
-          overrideBtn.disabled = true;
-          try {
-            const res = await fetch('/api/admin/override', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'x-admin-token': token,
-              },
-              body: JSON.stringify({ pass_id: currentPass.pass_id, lane_id: laneId, reason: reason }),
-            });
-            const data = await res.json().catch(function () { return {}; });
-            if (!res.ok) {
-              setMsg(data.message || data.outcome || 'Override failed.', 'err');
-              return;
-            }
-            renderPass(data.pass);
-            overrideReason.value = '';
-            setMsg('Manual check-in override granted and logged.', 'ok');
-            loadSummary();
-          } catch (_) {
-            setMsg('Network error during override.', 'err');
-          } finally {
-            overrideBtn.disabled = false;
-          }
-        });
-
-        refreshBtn.addEventListener('click', loadSummary);
-        loadSummary();
-        setInterval(loadSummary, 5000);
-      })();
+      refreshBtn.addEventListener('click', loadSummary);
+      loadSummary();
+      setInterval(loadSummary, 5000);
     </script>
   </body>
 </html>

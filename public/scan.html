@@ -2,630 +2,748 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0b0c12" />
-    <title>VITOPIA '26 — Gate Scanner</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Silkscreen:wght@400;700&family=Space+Mono:wght@400;700&family=Syne:wght@600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <title>VITOPIA-QR — Gate Scanner</title>
     <style>
       :root {
-        --bg: #0b0c12;
-        --surface: #131622;
-        --ink: #101218;
-        --paper: #f4f5fa;
-        --white: #ffffff;
-        --muted: #9ba5ba;
-        --cobalt: #1f51e8;
-        --vermilion: #e83e19;
-        --yellow: #ffd43b;
-        --cyan: #00d1c1;
-        --green: #18e284;
-        --poster: "Anton", Impact, sans-serif;
-        --ui: "Syne", system-ui, sans-serif;
-        --serif: "Instrument Serif", Georgia, serif;
-        --mono: "Space Mono", monospace;
-        --pixel: "Silkscreen", monospace;
+        color-scheme: dark light;
+        --bg: #0e1319;
+        --card: #171f2b;
+        --text: #f3f6fb;
+        --muted: #9aa7ba;
+        --border: #2a3647;
+        --accent: #2563eb;
+        --green-bg: #124d2c;
+        --green-border: #22c55e;
+        --red-bg: #5a1818;
+        --red-border: #ef4444;
+        --yellow-bg: #59410a;
+        --yellow-border: #f59e0b;
       }
-      * { box-sizing: border-box; }
-      html, body { margin: 0; padding: 0; }
-      body { min-height: 100vh; background: var(--bg); color: #fff; font-family: var(--ui); }
-      a { color: inherit; text-decoration: none; }
-      .page { max-width: 760px; margin: 0 auto; padding: 14px 16px 48px; }
 
-      .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0 12px; }
-      .back-btn { font-family: var(--pixel); font-size: 8.5px; background: var(--vermilion); color: #fff; border: 2px solid var(--ink); padding: 8px 11px; box-shadow: 3px 3px 0 var(--yellow); }
-      .brand { font-weight: 800; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; }
-      .brand-mark { width: 26px; height: 26px; border-radius: 50%; background: var(--cobalt); border: 2px solid #fff; display: grid; place-items: center; font-family: var(--serif); font-style: italic; }
-      .desk-tag { font-family: var(--pixel); font-size: 7.5px; color: var(--ink); background: var(--yellow); border: 2px solid var(--ink); padding: 6px 9px; }
+      * {
+        box-sizing: border-box;
+      }
 
-      /* ANIME BATTLE HUD */
-      .hud-shell {
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        padding: 0.75rem 0.75rem 2.5rem;
+      }
+
+      .wrap {
+        max-width: 480px;
+        margin: 0 auto;
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 0.9rem;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.15rem;
+      }
+
+      .row {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+      }
+
+      label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 0.25rem;
+      }
+
+      select,
+      input[type="text"],
+      textarea {
+        width: 100%;
+        padding: 0.65rem 0.75rem;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: #0d1218;
+        color: var(--text);
+        font-size: 0.95rem;
+      }
+
+      button {
+        appearance: none;
+        border: none;
+        border-radius: 10px;
+        padding: 0.7rem 0.9rem;
+        font-size: 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+        color: #fff;
+        background: var(--accent);
+      }
+
+      button.secondary {
+        background: #2b384c;
+      }
+
+      button.danger {
+        background: #dc2626;
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .note {
+        margin: 0.4rem 0 0;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      .video-box {
         position: relative;
-        background:
-          radial-gradient(circle at 80% 18%, rgba(255,212,59,.26), transparent 34%),
-          radial-gradient(circle at 15% 80%, rgba(232,62,25,.28), transparent 38%),
-          #141726;
-        border: 3px solid var(--ink);
+        width: 100%;
         border-radius: 12px;
-        padding: 14px;
-        box-shadow: 0 10px 0 #05060a, 0 20px 40px rgba(0,0,0,.6);
-        display: grid; gap: 10px;
         overflow: hidden;
-      }
-      .hud-shell::before {
-        content: ""; position: absolute; inset: 0; pointer-events: none;
-        background-image: radial-gradient(rgba(255,255,255,.08) 1px, transparent 1.2px);
-        background-size: 10px 10px;
+        background: #000;
+        aspect-ratio: 4 / 3;
+        margin-top: 0.6rem;
       }
 
-      /* Slanted MHA lane header */
-      .hud-top { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-      .lane-group { display: inline-flex; gap: 6px; }
-      .lane-btn {
-        font-family: var(--poster); font-size: 15px; letter-spacing: .04em;
-        padding: 6px 12px; background: #1b2138; color: #cbd5f5;
-        border: 2.5px solid var(--ink); cursor: pointer;
-        clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
-      }
-      .lane-btn.active {
-        background: var(--vermilion); color: var(--ink);
-        box-shadow: 3px 3px 0 var(--yellow);
-        transform: translateY(-1px);
-      }
-      .vol-input {
-        height: 34px; width: 145px; padding: 0 9px;
-        background: #0b0e1b; border: 2px solid var(--yellow);
-        color: #fff; font-family: var(--mono); font-size: 11px; font-weight: 700;
+      video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
       }
 
-      .queue-row {
-        position: relative; z-index: 1;
-        display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-      }
-      .queue-chip {
-        background: var(--ink); border: 2px solid var(--yellow); color: var(--yellow);
-        padding: 5px 10px; font-family: var(--pixel); font-size: 8px; font-weight: 700;
-        transform: skewX(-6deg);
-      }
-      .queue-chip.ok { border-color: var(--cyan); color: var(--cyan); }
-      .retry-btn {
-        font-family: var(--pixel); font-size: 8px; background: var(--yellow); color: var(--ink);
-        border: 2.5px solid var(--ink); padding: 7px 11px; font-weight: 700; cursor: pointer;
-        box-shadow: 3px 3px 0 var(--vermilion);
+      .status-card {
+        border-width: 2px;
+        border-style: solid;
       }
 
-      /* CAMERA VIEWFINDER WITH COMIC BURST */
-      .cam-box {
-        position: relative; z-index: 1;
-        height: 256px; background:
-          repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,212,59,.08) 0deg 6deg, transparent 6deg 12deg),
-          #060810;
-        border: 3px solid var(--ink);
-        border-radius: 8px;
-        box-shadow: inset 0 0 0 2px rgba(255,255,255,.15);
-        overflow: hidden;
-        display: grid; place-items: center;
-      }
-      .cam-box video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-      .finder {
-        position: relative; z-index: 2; width: 196px; height: 196px;
-        display: grid; place-items: center; text-align: center; padding: 10px;
-        background: rgba(8,10,18,.62);
-        clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
-        border-top: 3px solid var(--yellow);
-        border-bottom: 3px solid var(--yellow);
-      }
-      .finder::before, .finder::after {
-        content: ""; position: absolute; width: 26px; height: 26px; border: 4px solid var(--vermilion);
-      }
-      .finder::before { top: 0; left: 0; border-right: 0; border-bottom: 0; }
-      .finder::after { bottom: 0; right: 0; border-left: 0; border-top: 0; }
-      .finder-txt { font-family: var(--pixel); font-size: 8px; color: var(--yellow); line-height: 1.55; }
-
-      .cam-controls { position: relative; z-index: 1; display: flex; gap: 8px; flex-wrap: wrap; }
-      .c-btn {
-        font-family: var(--poster); font-size: 15px; letter-spacing: .04em;
-        padding: 8px 14px; border: 2.5px solid var(--ink);
-        background: #1d233c; color: #fff; cursor: pointer;
-        clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%);
-      }
-      .c-btn.primary { background: var(--cyan); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
-      .c-btn:disabled { opacity: .45; cursor: not-allowed; }
-
-      .manual-form { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-      .manual-form input {
-        height: 46px; padding: 0 12px; background: #0b0e1b;
-        border: 2.5px solid var(--yellow); color: #fff;
-        font-family: var(--mono); font-size: 12.5px; font-weight: 700; outline: none;
-      }
-      .verify-btn {
-        height: 46px; padding: 0 18px; background: var(--vermilion); color: #fff;
-        border: 2.5px solid var(--ink); font-family: var(--poster); font-size: 17px;
-        letter-spacing: .04em; cursor: pointer; box-shadow: 4px 4px 0 var(--yellow);
-      }
-      .hint { position: relative; z-index: 1; font-family: var(--mono); font-size: 9.5px; color: var(--muted); line-height: 1.4; }
-
-      /* ANIME RESULT HUD CARD */
-      .result-wrap { margin-top: 16px; }
-      .result-card {
-        position: relative;
-        border: 3px solid var(--ink);
-        border-radius: 8px;
-        overflow: hidden;
-        background: var(--paper);
-        color: var(--ink);
-        box-shadow: 8px 8px 0 var(--vermilion), 8px 8px 0 3px var(--ink);
-      }
-      .res-head {
-        padding: 16px 18px;
-        border-bottom: 3px solid var(--ink);
-        display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-      }
-      .res-word {
-        font-family: var(--poster); font-size: clamp(36px, 7vw, 56px);
-        line-height: .86; text-transform: uppercase; letter-spacing: .02em;
-      }
-      .res-badge {
-        font-family: var(--pixel); font-size: 8px; padding: 6px 9px;
-        border: 2.5px solid var(--ink); background: var(--ink); color: var(--yellow);
-      }
-      .res-body { padding: 16px 18px; display: grid; gap: 6px; }
-      .res-holder { font-family: var(--poster); font-size: 28px; line-height: .96; text-transform: uppercase; }
-      .res-meta { font-family: var(--mono); font-size: 11px; font-weight: 700; color: #353b4c; }
-      .res-grid {
-        display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-        font-family: var(--mono); font-size: 10px; margin-top: 6px;
-        background: #fff; border: 2px solid var(--ink); padding: 8px 10px;
+      .status-card.green {
+        background: var(--green-bg);
+        border-color: var(--green-border);
       }
 
-      .result-card.granted { background: #e9fff6; }
-      .result-card.granted .res-head { background: var(--green); color: var(--ink); }
-      .result-card.retry .res-head { background: var(--cobalt); color: #fff; }
-      .result-card.used .res-head, .result-card.invalid .res-head, .result-card.revoked .res-head, .result-card.rejected .res-head { background: var(--vermilion); color: #fff; }
-      .result-card.pending .res-head, .result-card.outside .res-head { background: var(--yellow); color: var(--ink); }
-
-      .reject-box { padding: 12px 18px 16px; border-top: 2px dashed rgba(17,19,26,.35); background: #fff; display: grid; gap: 8px; }
-      .reject-box input { height: 40px; padding: 0 10px; border: 2.5px solid var(--ink); font-family: var(--mono); font-size: 11.5px; font-weight: 700; }
-      .reject-btn {
-        height: 44px; background: var(--ink); color: var(--yellow);
-        border: 2.5px solid var(--vermilion); font-family: var(--poster); font-size: 18px;
-        letter-spacing: .04em; cursor: pointer; box-shadow: 3px 3px 0 var(--vermilion);
+      .status-card.red {
+        background: var(--red-bg);
+        border-color: var(--red-border);
       }
 
-      .demo-strip { display: none; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-      .demo-strip.show { display: flex; }
-      .demo-sim {
-        font-family: var(--pixel); font-size: 7.5px; background: #1b2138; color: #d6dceb;
-        border: 2px solid var(--ink); padding: 6px 8px; cursor: pointer; box-shadow: 2px 2px 0 var(--ink);
+      .status-card.yellow {
+        background: var(--yellow-bg);
+        border-color: var(--yellow-border);
       }
 
-      [hidden] { display: none !important; }
-      @media (max-width: 480px) {
-        .manual-form { grid-template-columns: 1fr; }
-        .verify-btn { width: 100%; }
+      .outcome-title {
+        margin: 0 0 0.25rem;
+        font-size: 1.35rem;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+      }
+
+      .holder-name {
+        margin: 0.4rem 0 0.1rem;
+        font-size: 1.35rem;
+        font-weight: 800;
+      }
+
+      .reg-no {
+        margin: 0 0 0.35rem;
+        font-size: 1.05rem;
+        font-weight: 700;
+      }
+
+      .meta {
+        margin: 0.15rem 0;
+        font-size: 0.82rem;
+        color: rgba(255, 255, 255, 0.85);
+        word-break: break-all;
+      }
+
+      .reject-box {
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.25);
+        display: grid;
+        gap: 0.45rem;
+      }
+
+      .queue-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .pill {
+        display: inline-block;
+        padding: 0.2rem 0.55rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        background: #2b384c;
+      }
+
+      [hidden] {
+        display: none !important;
       }
     </style>
   </head>
   <body>
-    <div class="page">
-      <header class="topbar">
-        <a class="back-btn" href="/">← ALL DESKS</a>
-        <a class="brand" href="/"><span class="brand-mark">V</span><span>VITOPIA '26</span></a>
-        <div class="desk-tag">DESK 03 / GATE SCANNER</div>
+    <main class="wrap">
+      <header class="card">
+        <div class="row" style="justify-content: space-between; margin-bottom: 0.6rem;">
+          <h1>VITOPIA Gate Scanner</h1>
+          <span id="conn-pill" class="pill">Ready</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="lane-select">Lane</label>
+            <select id="lane-select">
+              <option value="LANE-1">LANE-1</option>
+              <option value="LANE-2">LANE-2</option>
+              <option value="LANE-3">LANE-3</option>
+            </select>
+          </div>
+          <div>
+            <label for="volunteer-input">Volunteer / Device</label>
+            <input id="volunteer-input" type="text" placeholder="e.g. Phone-1" autocomplete="off" />
+          </div>
+        </div>
       </header>
 
-      <main>
-        <section class="hud-shell">
-          <div class="hud-top">
-            <div class="lane-group" id="lane-group">
-              <button type="button" class="lane-btn active" data-lane="LANE-1">LANE-1</button>
-              <button type="button" class="lane-btn" data-lane="LANE-2">LANE-2</button>
-              <button type="button" class="lane-btn" data-lane="LANE-3">LANE-3</button>
-            </div>
-            <input id="volunteer" class="vol-input" type="text" placeholder="VOLUNTEER NAME" autocomplete="off" />
-          </div>
+      <div id="insecure-banner" class="card status-card yellow" style="font-size: 0.85rem; font-weight: 600;" hidden>
+        Camera &amp; torch require HTTPS (use ngrok http 3000 for testing or local HTTPS on event day). Use manual token paste below.
+      </div>
 
-          <div class="queue-row">
-            <span id="queue-chip" class="queue-chip ok">RETRY QUEUE: 0</span>
-            <button id="retry-now" type="button" class="retry-btn" hidden>RETRY NOW ↻</button>
-          </div>
+      <section id="result-card" class="card status-card" aria-live="assertive" hidden>
+        <p id="outcome-title" class="outcome-title"></p>
+        <p id="outcome-detail" class="meta"></p>
+        <p id="holder-name" class="holder-name" hidden></p>
+        <p id="reg-no" class="reg-no" hidden></p>
+        <p id="pass-meta" class="meta"></p>
 
-          <div class="cam-box">
-            <video id="video" playsinline muted hidden></video>
-            <div class="finder" id="finder">
-              <div class="finder-txt" id="finder-txt">LOCK-ON STANDBY<br />START CAMERA OR PASTE TOKEN</div>
-            </div>
-          </div>
+        <div id="reject-box" class="reject-box" hidden>
+          <label for="reject-reason" style="color: #fff;">ID Mismatch / Reject Reason</label>
+          <input id="reject-reason" type="text" value="College ID mismatch" />
+          <button id="reject-btn" type="button" class="danger">Reject &amp; Roll Back Entry</button>
+        </div>
+      </section>
 
-          <div class="cam-controls">
-            <button id="start-cam" type="button" class="c-btn primary">START CAMERA</button>
-            <button id="torch-btn" type="button" class="c-btn" disabled>TORCH OFF</button>
-            <button id="stop-cam" type="button" class="c-btn" hidden>STOP</button>
-          </div>
+      <section class="card">
+        <div class="grid-2">
+          <button id="cam-toggle-btn" type="button">Start Camera</button>
+          <button id="torch-btn" type="button" class="secondary" disabled>Torch Off</button>
+        </div>
+        <p id="cam-note" class="note"></p>
+        <div id="video-box" class="video-box" hidden>
+          <video id="camera-video" playsinline muted></video>
+        </div>
+      </section>
 
-          <form id="manual-form" class="manual-form" novalidate>
-            <input id="manual-token" type="text" placeholder="Paste QR token (passId.sig)…" autocomplete="off" />
-            <button type="submit" class="verify-btn">VERIFY ▶</button>
-          </form>
-
-          <div class="hint">
-            Camera &amp; torch need HTTPS or localhost. Over plain LAN HTTP, paste the QR token above.
+      <section class="card">
+        <form id="manual-form" novalidate>
+          <label for="token-input">Manual QR Token Fallback</label>
+          <div class="row">
+            <input
+              id="token-input"
+              type="text"
+              placeholder="Paste <pass_id>.<signature>"
+              autocomplete="off"
+            />
+            <button id="manual-submit-btn" type="submit" style="white-space: nowrap;">Verify</button>
           </div>
-        </section>
+        </form>
+        <p class="note">
+          Single entry 7:00 PM &ndash; 9:00 PM IST. Camera QR scanning uses built-in
+          BarcodeDetector on Android Chrome (HTTPS or localhost).
+        </p>
+      </section>
 
-        <section class="result-wrap" aria-live="assertive">
-          <div id="result-card" class="result-card" hidden>
-            <div class="res-head">
-              <div id="res-word" class="res-word">GRANTED!!</div>
-              <div id="res-badge" class="res-badge">LANE-1</div>
-            </div>
-            <div class="res-body">
-              <div id="res-holder" class="res-holder">—</div>
-              <div id="res-meta" class="res-meta">—</div>
-              <div class="res-grid">
-                <div>REG: <strong id="res-reg">—</strong></div>
-                <div>EVENT: <strong id="res-event">—</strong></div>
-                <div>PASS ID: <strong id="res-passid">—</strong></div>
-                <div>SCAN ID: <strong id="res-scanid">—</strong></div>
-              </div>
-            </div>
-            <div id="reject-box" class="reject-box" hidden>
-              <input id="reject-reason" type="text" placeholder="Rollback reason (e.g. College ID mismatch)" value="College ID mismatch" />
-              <button id="reject-btn" type="button" class="reject-btn">REJECT &amp; ROLL BACK ENTRY</button>
-            </div>
-          </div>
-
-          <div id="demo-strip" class="demo-strip">
-            <button type="button" class="demo-sim" data-sim="granted">SIM: GRANTED</button>
-            <button type="button" class="demo-sim" data-sim="used">SIM: ALREADY_USED</button>
-            <button type="button" class="demo-sim" data-sim="revoked">SIM: REVOKED</button>
-            <button type="button" class="demo-sim" data-sim="pending">SIM: OFFLINE RETRY</button>
-            <button type="button" class="demo-sim" data-sim="invalid">SIM: INVALID_QR</button>
-          </div>
-        </section>
-      </main>
-    </div>
+      <section id="queue-card" class="card" hidden>
+        <div class="queue-bar">
+          <span id="queue-text" style="font-size: 0.9rem; font-weight: 700;"></span>
+          <button id="retry-queue-btn" type="button" class="secondary">Retry Now</button>
+        </div>
+      </section>
+    </main>
 
     <script>
-      (function () {
-        const LANE_KEY = 'vitopia_lane';
-        const VOL_KEY = 'vitopia_volunteer';
-        const QUEUE_KEY = 'vitopia_retry_queue_v1';
+      const LANE_KEY = 'vitopia_scan_lane';
+      const VOLUNTEER_KEY = 'vitopia_scan_volunteer';
+      const QUEUE_KEY = 'vitopia_scan_retry_queue';
+      const VERIFY_TIMEOUT_MS = 4000;
+      const DEDUPE_MS = 2500;
 
-        const laneBtns = Array.from(document.querySelectorAll('.lane-btn'));
-        const volInput = document.getElementById('volunteer');
-        const queueChip = document.getElementById('queue-chip');
-        const retryNowBtn = document.getElementById('retry-now');
-        const video = document.getElementById('video');
-        const finderTxt = document.getElementById('finder-txt');
-        const startCamBtn = document.getElementById('start-cam');
-        const stopCamBtn = document.getElementById('stop-cam');
-        const torchBtn = document.getElementById('torch-btn');
-        const manualForm = document.getElementById('manual-form');
-        const manualTokenInput = document.getElementById('manual-token');
+      const laneSelect = document.getElementById('lane-select');
+      const volunteerInput = document.getElementById('volunteer-input');
+      const connPill = document.getElementById('conn-pill');
+      const resultCard = document.getElementById('result-card');
+      const outcomeTitle = document.getElementById('outcome-title');
+      const outcomeDetail = document.getElementById('outcome-detail');
+      const holderNameEl = document.getElementById('holder-name');
+      const regNoEl = document.getElementById('reg-no');
+      const passMetaEl = document.getElementById('pass-meta');
+      const rejectBox = document.getElementById('reject-box');
+      const rejectReasonInput = document.getElementById('reject-reason');
+      const rejectBtn = document.getElementById('reject-btn');
+      const camToggleBtn = document.getElementById('cam-toggle-btn');
+      const torchBtn = document.getElementById('torch-btn');
+      const camNote = document.getElementById('cam-note');
+      const videoBox = document.getElementById('video-box');
+      const video = document.getElementById('camera-video');
+      const manualForm = document.getElementById('manual-form');
+      const tokenInput = document.getElementById('token-input');
+      const manualSubmitBtn = document.getElementById('manual-submit-btn');
+      const queueCard = document.getElementById('queue-card');
+      const queueText = document.getElementById('queue-text');
+      const retryQueueBtn = document.getElementById('retry-queue-btn');
 
-        const resultCard = document.getElementById('result-card');
-        const resWord = document.getElementById('res-word');
-        const resBadge = document.getElementById('res-badge');
-        const resHolder = document.getElementById('res-holder');
-        const resMeta = document.getElementById('res-meta');
-        const resReg = document.getElementById('res-reg');
-        const resEvent = document.getElementById('res-event');
-        const resPassId = document.getElementById('res-passid');
-        const resScanId = document.getElementById('res-scanid');
-        const rejectBox = document.getElementById('reject-box');
-        const rejectReason = document.getElementById('reject-reason');
-        const rejectBtn = document.getElementById('reject-btn');
-        const demoStrip = document.getElementById('demo-strip');
+      let activeStream = null;
+      let videoTrack = null;
+      let torchOn = false;
+      let scanning = false;
+      let scanLoopTimer = null;
+      let detector = null;
+      let inFlight = false;
+      let lastToken = '';
+      let lastTokenAt = 0;
+      let currentGranted = null;
+      let audioCtx = null;
 
-        const isDemo = location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
-        if (isDemo) demoStrip.classList.add('show');
-
-        let laneId = localStorage.getItem(LANE_KEY) || 'LANE-1';
-        let volunteer = localStorage.getItem(VOL_KEY) || '';
-        let currentPass = null;
-        let currentScanId = null;
-        let lastScannedToken = '';
-        let lastScanAt = 0;
-        let stream = null;
-        let track = null;
-        let torchOn = false;
-        let rafId = 0;
-
-        volInput.value = volunteer;
-
-        function setLane(l) {
-          laneId = l;
-          localStorage.setItem(LANE_KEY, l);
-          laneBtns.forEach(function (b) { b.classList.toggle('active', b.dataset.lane === l); });
-          resBadge.textContent = l;
+      function initPrefs() {
+        try {
+          const savedLane = localStorage.getItem(LANE_KEY);
+          if (savedLane && ['LANE-1', 'LANE-2', 'LANE-3'].includes(savedLane)) {
+            laneSelect.value = savedLane;
+          }
+          const savedVol = localStorage.getItem(VOLUNTEER_KEY);
+          if (savedVol) volunteerInput.value = savedVol;
+        } catch {
+          // Ignore storage restrictions
         }
-        setLane(laneId);
 
-        laneBtns.forEach(function (b) {
-          b.addEventListener('click', function () { setLane(b.dataset.lane); });
+        laneSelect.addEventListener('change', () => {
+          try { localStorage.setItem(LANE_KEY, laneSelect.value); } catch {}
         });
-
-        volInput.addEventListener('input', function () {
-          volunteer = volInput.value.trim();
-          localStorage.setItem(VOL_KEY, volunteer);
+        volunteerInput.addEventListener('input', () => {
+          try { localStorage.setItem(VOLUNTEER_KEY, volunteerInput.value.trim()); } catch {}
         });
+      }
 
-        function getQueue() {
-          try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch (_) { return []; }
+      function loadQueue() {
+        try {
+          const raw = localStorage.getItem(QUEUE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
         }
-        function saveQueue(q) {
-          localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
-          updateQueueUI();
+      }
+
+      function saveQueue(items) {
+        try {
+          localStorage.setItem(QUEUE_KEY, JSON.stringify(items));
+        } catch {}
+        renderQueue();
+      }
+
+      function enqueueRetry(item) {
+        const q = loadQueue();
+        if (!q.some((entry) => entry.scan_id === item.scan_id)) {
+          q.push(item);
+          saveQueue(q);
         }
-        function updateQueueUI() {
-          const q = getQueue();
-          const n = q.length;
-          queueChip.textContent = 'RETRY QUEUE: ' + n;
-          queueChip.className = 'queue-chip ' + (n > 0 ? '' : 'ok');
-          retryNowBtn.hidden = n === 0;
+      }
+
+      function removeFromQueue(scanId) {
+        const q = loadQueue().filter((entry) => entry.scan_id !== scanId);
+        saveQueue(q);
+      }
+
+      function renderQueue() {
+        const q = loadQueue();
+        if (q.length === 0) {
+          queueCard.hidden = true;
+          return;
         }
-        updateQueueUI();
+        queueCard.hidden = false;
+        queueText.textContent = q.length + ' pending retry scan(s) saved locally';
+      }
 
-        function makeScanId() {
-          return 'SCAN-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+      function generateScanId(laneId) {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return 'scan-' + laneId + '-' + window.crypto.randomUUID();
         }
+        return 'scan-' + laneId + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+      }
 
-        function renderOutcome(outcome, data, fallbackScanId) {
-          const pass = (data && data.pass) || currentPass || {};
-          currentPass = pass;
-          currentScanId = (data && data.scan_id) || fallbackScanId || currentScanId;
+      function cue(kind) {
+        try {
+          if (navigator.vibrate) {
+            if (kind === 'green') navigator.vibrate([80]);
+            else if (kind === 'red') navigator.vibrate([140, 60, 140]);
+            else navigator.vibrate([60, 80, 60]);
+          }
+        } catch {}
 
-          resultCard.hidden = false;
-          resultCard.className = 'result-card';
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
 
-          resHolder.textContent = pass.holder_name || 'Unknown Holder';
-          resReg.textContent = pass.reg_number || '—';
-          resEvent.textContent = pass.event_code || '—';
-          resPassId.textContent = pass.pass_id || '—';
-          resScanId.textContent = currentScanId || '—';
-          resMeta.textContent = 'LANE: ' + laneId + (data && data.message ? ' · ' + data.message : '');
-          resBadge.textContent = laneId;
-          rejectBox.hidden = true;
+          const playTone = (freq, startOffset, duration) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = kind === 'red' ? 'sawtooth' : 'sine';
+            osc.frequency.value = freq;
+            gain.gain.value = 0.08;
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            const t0 = audioCtx.currentTime + startOffset;
+            osc.start(t0);
+            osc.stop(t0 + duration);
+          };
 
-          if (outcome === 'GRANTED') {
-            resultCard.classList.add('granted');
-            resWord.textContent = 'GRANTED!!';
-            rejectBox.hidden = false;
-          } else if (outcome === 'RETRY') {
-            resultCard.classList.add('retry');
-            resWord.textContent = 'RETRY · OK!';
-            rejectBox.hidden = false;
-          } else if (outcome === 'ALREADY_USED') {
-            resultCard.classList.add('used');
-            resWord.textContent = 'ALREADY USED';
-          } else if (outcome === 'REVOKED') {
-            resultCard.classList.add('revoked');
-            resWord.textContent = 'REVOKED · VOID';
-          } else if (outcome === 'OUTSIDE_WINDOW') {
-            resultCard.classList.add('outside');
-            resWord.textContent = 'OUTSIDE WINDOW';
-          } else if (outcome === 'INVALID_QR') {
-            resultCard.classList.add('invalid');
-            resWord.textContent = 'INVALID QR';
-          } else if (outcome === 'PENDING_RETRY') {
-            resultCard.classList.add('pending');
-            resWord.textContent = 'PENDING RETRY';
-            resMeta.textContent = 'OFFLINE/TIMEOUT · QUEUED (' + laneId + ')';
-          } else if (outcome === 'REJECTED') {
-            resultCard.classList.add('rejected');
-            resWord.textContent = 'REJECTED · ROLLED BACK';
+          if (kind === 'green') {
+            playTone(660, 0, 0.09);
+            playTone(880, 0.09, 0.14);
+          } else if (kind === 'red') {
+            playTone(220, 0, 0.14);
+            playTone(170, 0.18, 0.18);
           } else {
-            resultCard.classList.add('invalid');
-            resWord.textContent = outcome || 'ERROR';
+            playTone(440, 0, 0.12);
           }
+        } catch {}
+      }
+
+      function showResult({ color, title, detail, pass, scanId, laneId, allowReject }) {
+        resultCard.hidden = false;
+        resultCard.className = 'card status-card ' + color;
+        outcomeTitle.textContent = title;
+        outcomeDetail.textContent = detail || '';
+
+        if (pass && pass.holder_name) {
+          holderNameEl.textContent = pass.holder_name;
+          holderNameEl.hidden = false;
+          regNoEl.textContent = pass.reg_number + ' • ' + pass.event_code;
+          regNoEl.hidden = false;
+          passMetaEl.textContent =
+            'Pass: ' + pass.pass_id + ' | Lane: ' + (laneId || '') + ' | Scan: ' + (scanId || '');
+        } else {
+          holderNameEl.hidden = true;
+          regNoEl.hidden = true;
+          passMetaEl.textContent = scanId ? 'Lane: ' + (laneId || '') + ' | Scan: ' + scanId : '';
         }
 
-        async function verifyToken(rawToken) {
-          const token = (rawToken || '').trim();
-          if (!token) return;
+        if (allowReject && pass && scanId) {
+          currentGranted = { pass_id: pass.pass_id, scan_id: scanId, lane_id: laneId };
+          rejectBox.hidden = false;
+          rejectBtn.disabled = false;
+        } else {
+          currentGranted = null;
+          rejectBox.hidden = true;
+        }
+      }
 
-          const scanId = makeScanId();
-          currentScanId = scanId;
+      async function verifyAttempt(token, laneId, scanId, isRetry) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), VERIFY_TIMEOUT_MS);
 
-          if (isDemo) {
-            renderOutcome('GRANTED', {
-              outcome: 'GRANTED',
-              scan_id: scanId,
-              lane_id: laneId,
-              pass: {
-                pass_id: 'VTP7K2M9QX4A1B6C',
-                reg_number: '22BCE0001',
-                holder_name: 'Ananya Deshmukh',
-                event_code: 'VIT-CULT-04',
-              },
-            }, scanId);
-            return;
-          }
+        try {
+          const res = await fetch('/api/scans/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token, lane_id: laneId, scan_id: scanId }),
+            signal: controller.signal,
+          });
+          clearTimeout(timer);
 
-          const controller = new AbortController();
-          const timer = setTimeout(function () { controller.abort(); }, 4000);
+          const data = await res.json().catch(() => ({}));
+          removeFromQueue(scanId);
+          connPill.textContent = 'Online';
 
-          try {
-            const res = await fetch('/api/scans/verify', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-              body: JSON.stringify({ token: token, lane_id: laneId, scan_id: scanId }),
-              signal: controller.signal,
+          if (res.ok && (data.outcome === 'GRANTED' || data.outcome === 'RETRY')) {
+            cue('green');
+            showResult({
+              color: 'green',
+              title: data.outcome === 'RETRY' ? 'GRANTED (RETRY)' : 'GRANTED',
+              detail: 'Verify college ID matches the name & reg number below.',
+              pass: data.pass,
+              scanId: data.scan_id || scanId,
+              laneId: data.lane_id || laneId,
+              allowReject: true,
             });
-            clearTimeout(timer);
-            const data = await res.json().catch(function () { return {}; });
-            renderOutcome(data.outcome || (res.ok ? 'GRANTED' : 'INVALID_QR'), data, scanId);
-          } catch (err) {
-            clearTimeout(timer);
-            const q = getQueue();
-            if (!q.some(function (x) { return x.scan_id === scanId; })) {
-              q.push({ scan_id: scanId, token: token, lane_id: laneId, created_at: Date.now() });
-              saveQueue(q);
-            }
-            renderOutcome('PENDING_RETRY', { message: 'Network timeout — queued' }, scanId);
+            return 'resolved';
           }
-        }
 
-        async function retryQueue() {
-          const q = getQueue();
-          if (!q.length) return;
-          const remaining = [];
-          retryNowBtn.disabled = true;
-
-          for (const item of q) {
-            const controller = new AbortController();
-            const timer = setTimeout(function () { controller.abort(); }, 4000);
-            try {
-              const res = await fetch('/api/scans/verify', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-                body: JSON.stringify({ token: item.token, lane_id: item.lane_id, scan_id: item.scan_id }),
-                signal: controller.signal,
-              });
-              clearTimeout(timer);
-              const data = await res.json().catch(function () { return {}; });
-              renderOutcome(data.outcome || 'INVALID_QR', data, item.scan_id);
-            } catch (_) {
-              clearTimeout(timer);
-              remaining.push(item);
-            }
-          }
-          saveQueue(remaining);
-          retryNowBtn.disabled = false;
-        }
-
-        retryNowBtn.addEventListener('click', retryQueue);
-
-        rejectBtn.addEventListener('click', async function () {
-          if (!currentPass || !currentScanId) return;
-          const reason = rejectReason.value.trim() || 'College ID mismatch';
-          if (isDemo) {
-            renderOutcome('REJECTED', { message: reason, scan_id: currentScanId, pass: currentPass }, currentScanId);
-            return;
-          }
-          rejectBtn.disabled = true;
-          try {
-            const res = await fetch('/api/scans/reject', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-              body: JSON.stringify({
-                pass_id: currentPass.pass_id,
-                scan_id: currentScanId,
-                lane_id: laneId,
-                reason: reason,
-              }),
+          const title = data.outcome || data.error || 'DENIED';
+          const detail = data.message || data.reason || ('HTTP ' + res.status);
+          cue('red');
+          showResult({
+            color: 'red',
+            title,
+            detail,
+            pass: data.pass || null,
+            scanId,
+            laneId,
+            allowReject: false,
+          });
+          return 'resolved';
+        } catch {
+          clearTimeout(timer);
+          connPill.textContent = 'LAN Slow / Offline';
+          enqueueRetry({
+            token,
+            lane_id: laneId,
+            scan_id: scanId,
+            queued_at: new Date().toISOString(),
+          });
+          if (!isRetry) {
+            cue('yellow');
+            showResult({
+              color: 'yellow',
+              title: 'PENDING RETRY',
+              detail: 'Network timeout/error. Saved in retry queue with same scan_id.',
+              pass: null,
+              scanId,
+              laneId,
+              allowReject: false,
             });
-            const data = await res.json().catch(function () { return {}; });
-            if (res.ok && data.rejected) {
-              renderOutcome('REJECTED', { message: 'ROLLED BACK: ' + reason, scan_id: currentScanId, pass: data.pass }, currentScanId);
-            } else {
-              resMeta.textContent = 'ROLLBACK REFUSED: ' + (data.reason || data.message || 'replay');
-            }
-          } catch (_) {
-            resMeta.textContent = 'NETWORK ERROR DURING ROLLBACK';
-          } finally {
+          }
+          return 'queued';
+        }
+      }
+
+      async function handleNewScan(rawToken) {
+        const token = rawToken.trim();
+        if (!token || inFlight) return;
+
+        const now = Date.now();
+        if (token === lastToken && now - lastTokenAt < DEDUPE_MS) return;
+        lastToken = token;
+        lastTokenAt = now;
+
+        const laneId = laneSelect.value;
+        const scanId = generateScanId(laneId);
+        inFlight = true;
+        manualSubmitBtn.disabled = true;
+        try {
+          await verifyAttempt(token, laneId, scanId, false);
+        } finally {
+          inFlight = false;
+          manualSubmitBtn.disabled = false;
+        }
+      }
+
+      async function flushRetryQueue() {
+        if (inFlight) return;
+        const queue = loadQueue();
+        if (queue.length === 0) return;
+
+        inFlight = true;
+        try {
+          for (const item of queue) {
+            const state = await verifyAttempt(item.token, item.lane_id, item.scan_id, true);
+            if (state === 'queued') break;
+          }
+        } finally {
+          inFlight = false;
+        }
+      }
+
+      rejectBtn.addEventListener('click', async () => {
+        if (!currentGranted) return;
+        const reason = rejectReasonInput.value.trim() || 'College ID mismatch';
+        rejectBtn.disabled = true;
+        try {
+          const res = await fetch('/api/scans/reject', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              pass_id: currentGranted.pass_id,
+              scan_id: currentGranted.scan_id,
+              lane_id: currentGranted.lane_id,
+              reason,
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.rejected) {
+            cue('red');
+            showResult({
+              color: 'red',
+              title: 'REJECTED — ROLLED BACK',
+              detail: 'Pass reset to unused so the real owner can enter later. Reason: ' + reason,
+              pass: data.pass,
+              scanId: currentGranted.scan_id,
+              laneId: currentGranted.lane_id,
+              allowReject: false,
+            });
+          } else {
+            cue('red');
+            outcomeDetail.textContent = 'Reject refused: ' + (data.reason || data.message || res.status);
             rejectBtn.disabled = false;
           }
-        });
+        } catch {
+          cue('yellow');
+          outcomeDetail.textContent = 'Network error while rejecting. Please retry immediately.';
+          rejectBtn.disabled = false;
+        }
+      });
 
-        manualForm.addEventListener('submit', function (ev) {
-          ev.preventDefault();
-          verifyToken(manualTokenInput.value);
-        });
+      manualForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const val = tokenInput.value.trim();
+        if (!val) return;
+        tokenInput.value = '';
+        await handleNewScan(val);
+      });
 
-        /* Camera + BarcodeDetector */
-        async function startCamera() {
-          try {
-            stream = await navigator.mediaDevices.getUserMedia({
-              video: { facingMode: { ideal: 'environment' } },
-              audio: false,
-            });
-            video.srcObject = stream;
-            video.hidden = false;
-            await video.play();
-            track = stream.getVideoTracks()[0];
-            startCamBtn.hidden = true;
-            stopCamBtn.hidden = false;
-            finderTxt.textContent = 'ALIGN QR INSIDE FRAME!';
+      retryQueueBtn.addEventListener('click', flushRetryQueue);
+      window.addEventListener('online', flushRetryQueue);
+      setInterval(flushRetryQueue, 4000);
 
-            if (track && typeof track.getCapabilities === 'function') {
-              const caps = track.getCapabilities();
-              if (caps && caps.torch) torchBtn.disabled = false;
-            }
-            detectLoop();
-          } catch (err) {
-            finderTxt.textContent = 'CAMERA BLOCKED · USE MANUAL TOKEN BELOW';
+      async function detectBarcodeSupport() {
+        if (!('BarcodeDetector' in window)) return null;
+        try {
+          const formats = await window.BarcodeDetector.getSupportedFormats();
+          if (formats.includes('qr_code')) {
+            return new window.BarcodeDetector({ formats: ['qr_code'] });
           }
+        } catch {}
+        return null;
+      }
+
+      function stopCamera() {
+        scanning = false;
+        if (scanLoopTimer) {
+          clearTimeout(scanLoopTimer);
+          scanLoopTimer = null;
+        }
+        if (activeStream) {
+          activeStream.getTracks().forEach((t) => t.stop());
+          activeStream = null;
+        }
+        videoTrack = null;
+        torchOn = false;
+        torchBtn.disabled = true;
+        torchBtn.textContent = 'Torch Off';
+        video.srcObject = null;
+        videoBox.hidden = true;
+        camToggleBtn.textContent = 'Start Camera';
+      }
+
+      async function pollFrame() {
+        if (!scanning || !detector || video.readyState < 2) {
+          if (scanning) scanLoopTimer = setTimeout(pollFrame, 180);
+          return;
+        }
+        try {
+          const codes = await detector.detect(video);
+          if (codes.length > 0 && codes[0].rawValue) {
+            await handleNewScan(codes[0].rawValue);
+          }
+        } catch {}
+        if (scanning) scanLoopTimer = setTimeout(pollFrame, 180);
+      }
+
+      camToggleBtn.addEventListener('click', async () => {
+        if (scanning) {
+          stopCamera();
+          camNote.textContent = 'Camera stopped.';
+          return;
         }
 
-        function stopCamera() {
-          cancelAnimationFrame(rafId);
-          if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
-          stream = null; track = null; torchOn = false;
-          video.hidden = true;
-          startCamBtn.hidden = false;
-          stopCamBtn.hidden = true;
-          torchBtn.disabled = true;
-          torchBtn.textContent = 'TORCH OFF';
-          finderTxt.textContent = 'LOCK-ON STANDBY';
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          camNote.textContent = 'Camera API unavailable (use HTTPS or localhost). Use manual token fallback.';
+          return;
         }
 
-        startCamBtn.addEventListener('click', startCamera);
-        stopCamBtn.addEventListener('click', stopCamera);
+        detector = await detectBarcodeSupport();
+        if (!detector) {
+          camNote.textContent = 'BarcodeDetector QR scanning is unavailable in this browser. Use manual token fallback.';
+          return;
+        }
 
-        torchBtn.addEventListener('click', async function () {
-          if (!track) return;
-          try {
-            torchOn = !torchOn;
-            await track.applyConstraints({ advanced: [{ torch: torchOn }] });
-            torchBtn.textContent = torchOn ? 'TORCH ON' : 'TORCH OFF';
-          } catch (_) {
+        try {
+          activeStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false,
+          });
+          video.srcObject = activeStream;
+          await video.play();
+          videoTrack = activeStream.getVideoTracks()[0] || null;
+
+          const caps = videoTrack && typeof videoTrack.getCapabilities === 'function'
+            ? videoTrack.getCapabilities()
+            : null;
+          if (caps && 'torch' in caps) {
+            torchBtn.disabled = false;
+            torchBtn.textContent = 'Torch Off';
+            camNote.textContent = 'Camera active. Point at student QR code.';
+          } else {
             torchBtn.disabled = true;
+            torchBtn.textContent = 'No Torch';
+            camNote.textContent = 'Camera active. Torch not supported on this device/browser.';
           }
-        });
 
-        async function detectLoop() {
-          if (!stream) return;
-          if ('BarcodeDetector' in window) {
-            try {
-              const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
-              const codes = await detector.detect(video);
-              if (codes && codes.length) {
-                const raw = codes[0].rawValue || '';
-                const now = Date.now();
-                if (raw && (raw !== lastScannedToken || now - lastScanAt > 2500)) {
-                  lastScannedToken = raw;
-                  lastScanAt = now;
-                  verifyToken(raw);
-                }
-              }
-            } catch (_) {}
-          }
-          rafId = requestAnimationFrame(detectLoop);
+          videoBox.hidden = false;
+          scanning = true;
+          camToggleBtn.textContent = 'Stop Camera';
+          pollFrame();
+        } catch {
+          stopCamera();
+          camNote.textContent = 'Camera permission denied or unavailable. Use manual token fallback.';
         }
+      });
 
-        demoStrip.addEventListener('click', function (ev) {
-          const btn = ev.target.closest('.demo-sim');
-          if (!btn) return;
-          const sim = btn.dataset.sim;
-          const fakePass = {
-            pass_id: 'VTP7K2M9QX4A1B6C',
-            reg_number: '22BCE0001',
-            holder_name: 'Ananya Deshmukh',
-            event_code: 'VIT-CULT-04',
-          };
-          if (sim === 'granted') renderOutcome('GRANTED', { scan_id: 'SCAN-DEMO-1', pass: fakePass }, 'SCAN-DEMO-1');
-          if (sim === 'used') renderOutcome('ALREADY_USED', { scan_id: 'SCAN-DEMO-2', pass: fakePass }, 'SCAN-DEMO-2');
-          if (sim === 'revoked') renderOutcome('REVOKED', { scan_id: 'SCAN-DEMO-3', pass: fakePass }, 'SCAN-DEMO-3');
-          if (sim === 'pending') renderOutcome('PENDING_RETRY', { scan_id: 'SCAN-DEMO-4', pass: fakePass }, 'SCAN-DEMO-4');
-          if (sim === 'invalid') renderOutcome('INVALID_QR', { message: 'Bad signature', pass: {} }, 'SCAN-DEMO-5');
-        });
-      })();
+      torchBtn.addEventListener('click', async () => {
+        if (!videoTrack || typeof videoTrack.applyConstraints !== 'function') return;
+        const next = !torchOn;
+        try {
+          await videoTrack.applyConstraints({ advanced: [{ torch: next }] });
+          torchOn = next;
+          torchBtn.textContent = torchOn ? 'Torch On' : 'Torch Off';
+        } catch {
+          torchBtn.disabled = true;
+          torchBtn.textContent = 'No Torch';
+          camNote.textContent = 'Torch control not supported on this device.';
+        }
+      });
+
+      initPrefs();
+      renderQueue();
+      const insecureBanner = document.getElementById('insecure-banner');
+      if (insecureBanner && !window.isSecureContext) {
+        insecureBanner.hidden = false;
+      }
+      detectBarcodeSupport().then((det) => {
+        if (!det) {
+          camNote.textContent = 'BarcodeDetector unavailable here — use manual token paste fallback (supported on Android Chrome over HTTPS/localhost).';
+        } else {
+          camNote.textContent = 'Tap Start Camera to scan QR codes.';
+        }
+      });
     </script>
   </body>
 </html>

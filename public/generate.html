@@ -3,158 +3,160 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0d0f17" />
-    <title>VITOPIA '26 — Generate Pass</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@700&family=Instrument+Serif:ital@0;1&family=Silkscreen:wght@400;700&family=Space+Mono:wght@400;700&family=Syne:wght@600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <title>VITOPIA-QR — Generate Pass</title>
     <style>
       :root {
-        --bg: #0b0c12;
-        --surface: #131622;
-        --ink: #101218;
-        --paper: #f4f5fa;
-        --paper-2: #e4e7f1;
-        --paper-3: #d3d8e8;
-        --white: #ffffff;
-        --muted: #9ba5ba;
-        --muted-dark: #555c6e;
-        --cobalt: #1f51e8;
-        --vermilion: #e83e19;
-        --yellow: #ffd43b;
-        --cyan: #00d1c1;
-        --rose: #ff3d9a;
-        --poster: "Anton", Impact, sans-serif;
-        --ui: "Syne", system-ui, sans-serif;
-        --serif: "Instrument Serif", Georgia, serif;
-        --mono: "Space Mono", monospace;
-        --pixel: "Silkscreen", monospace;
-        --hand: "Caveat", cursive;
+        color-scheme: light dark;
+        --bg: #f4f6f9;
+        --card: #ffffff;
+        --text: #141b24;
+        --muted: #526071;
+        --border: #d7dee8;
+        --primary: #1a56db;
+        --primary-hover: #1444b0;
+        --ok-bg: #e6f6ec;
+        --ok-text: #14532d;
+        --warn-bg: #fef3c7;
+        --warn-text: #92400e;
+        --err-bg: #fee2e2;
+        --err-text: #991b1b;
       }
-      * { box-sizing: border-box; }
-      html, body { margin: 0; padding: 0; }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f141b;
+          --card: #18202c;
+          --text: #f1f5f9;
+          --muted: #9aa7b8;
+          --border: #2c384a;
+          --primary: #3b82f6;
+          --primary-hover: #2563eb;
+          --ok-bg: #11301f;
+          --ok-text: #86efac;
+          --warn-bg: #3b2a08;
+          --warn-text: #fcd34d;
+          --err-bg: #3a1414;
+          --err-text: #fca5a5;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
       body {
-        min-height: 100vh;
-        background: var(--bg);
-        color: var(--white);
-        font-family: var(--ui);
-        overflow-x: hidden;
-      }
-      a { color: inherit; text-decoration: none; }
-      .page { max-width: 1220px; margin: 0 auto; padding: 0 18px 56px; }
-
-      /* TOP BAR */
-      .topbar {
-        display: flex; justify-content: space-between; align-items: center;
-        gap: 12px; flex-wrap: wrap; padding: 18px 0 14px;
-      }
-      .back-btn {
-        display: inline-flex; align-items: center; gap: 6px;
-        font-family: var(--pixel); font-size: 9px; text-transform: uppercase;
-        background: var(--vermilion); color: #fff; border: 2.5px solid var(--ink);
-        padding: 8px 13px; box-shadow: 3px 3px 0 var(--yellow); transform: rotate(-1.5deg);
-      }
-      .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 16px; }
-      .brand-mark {
-        width: 28px; height: 28px; border-radius: 50%; background: var(--cobalt);
-        border: 2px solid #fff; display: grid; place-items: center;
-        font-family: var(--serif); font-style: italic; font-size: 16px;
-      }
-      .desk-tag {
-        font-family: var(--pixel); font-size: 8px; text-transform: uppercase;
-        background: var(--yellow); color: var(--ink); border: 2.5px solid var(--ink);
-        padding: 7px 10px; box-shadow: 3px 3px 0 var(--vermilion); transform: rotate(1deg);
-      }
-
-      /* COMIC / ANIME HUD SHELL */
-      .hud-wrap {
-        position: relative;
-        display: grid;
-        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-        gap: 18px;
-        padding: 18px;
-        background:
-          radial-gradient(circle at 12% 18%, rgba(232,62,25,.28), transparent 36%),
-          radial-gradient(circle at 88% 82%, rgba(31,81,232,.3), transparent 42%),
-          repeating-radial-gradient(circle at 50% 50%, rgba(255,212,59,.05) 0 1px, transparent 1px 14px),
-          #141726;
-        border: 3px solid var(--ink);
-        border-radius: 14px;
-        box-shadow: 0 10px 0 #05060a, 0 20px 40px rgba(0,0,0,.6);
-        overflow: hidden;
-      }
-      .hud-wrap::before {
-        content: "";
-        position: absolute; inset: 0; pointer-events: none;
-        background-image: radial-gradient(rgba(255,255,255,.08) 1px, transparent 1.2px);
-        background-size: 10px 10px;
-      }
-
-      /* Left manga/HUD panel */
-      .hud-left {
-        position: relative; z-index: 1;
-        display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
-      }
-      .slash-banner {
-        display: inline-flex; align-items: center; gap: 10px;
-        align-self: flex-start;
-        background: var(--vermilion); color: var(--ink);
-        border: 3px solid var(--ink);
-        padding: 6px 16px 6px 12px;
-        font-family: var(--poster); font-size: 18px; letter-spacing: .04em;
-        text-transform: uppercase;
-        clip-path: polygon(0 0, 96% 0, 100% 100%, 4% 100%);
-        box-shadow: 4px 4px 0 var(--yellow);
-        transform: rotate(-2deg);
-      }
-      .slash-banner span.num {
-        background: var(--ink); color: var(--yellow);
-        width: 24px; height: 24px; border-radius: 50%;
-        display: grid; place-items: center; font-family: var(--ui); font-weight: 800; font-size: 13px;
-      }
-
-      .hero-title {
         margin: 0;
-        font-family: var(--poster); font-weight: 400;
-        font-size: clamp(42px, 5.6vw, 72px);
-        line-height: 0.82;
-        letter-spacing: 0.01em;
-        text-transform: uppercase;
-        color: var(--yellow);
-        -webkit-text-stroke: 2.5px var(--ink);
-        text-shadow: 5px 5px 0 var(--ink), 8px 8px 0 var(--vermilion);
-        transform: rotate(-1.5deg);
-      }
-      .hero-title em {
-        display: inline-block;
-        font-family: var(--serif); font-style: italic; font-weight: 400;
-        font-size: 0.88em; text-transform: none;
-        color: #fff; -webkit-text-stroke: 0;
-        text-shadow: 3px 3px 0 var(--cobalt);
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 1.25rem 1rem 3rem;
       }
 
-      .sub-copy {
-        margin: 0; font-size: 13.5px; line-height: 1.48;
-        color: #d6def7; font-weight: 600; max-width: 44ch;
+      .card {
+        width: 100%;
+        max-width: 440px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.4rem;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
       }
 
-      /* MHA-style slanted protocol bar */
-      .protocol-card {
-        background: var(--ink); border: 2.5px solid #fff;
-        padding: 12px 14px; transform: skewX(-5deg);
-        box-shadow: 5px 5px 0 var(--cobalt);
+      .top-nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.75rem;
+        font-size: 0.85rem;
       }
-      .protocol-inner { transform: skewX(5deg); display: grid; gap: 8px; }
-      .proto-row {
-        display: flex; align-items: center; gap: 10px;
-        font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+
+      .top-nav a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 600;
       }
-      .proto-step {
-        background: var(--cyan); color: var(--ink);
-        padding: 3px 7px; font-family: var(--pixel); font-size: 8px;
+
+      h1 {
+        margin: 0 0 0.25rem;
+        font-size: 1.35rem;
+      }
+
+      .subtitle {
+        margin: 0 0 1.1rem;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+
+      label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 600;
+        margin-bottom: 0.3rem;
+      }
+
+      input {
+        width: 100%;
+        padding: 0.7rem 0.8rem;
+        font-size: 0.98rem;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: transparent;
+        color: var(--text);
+        margin-bottom: 0.85rem;
+      }
+
+      button,
+      .btn-link {
+        width: 100%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.78rem 1rem;
+        font-size: 0.98rem;
+        font-weight: 600;
+        border: none;
+        border-radius: 10px;
+        background: var(--primary);
+        color: #fff;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      button:hover,
+      .btn-link:hover {
+        background: var(--primary-hover);
+      }
+
+      button.secondary {
+        background: #475569;
+        margin-top: 0.6rem;
+      }
+
+      button:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+
+      .alert {
+        margin-top: 0.9rem;
+        padding: 0.7rem 0.85rem;
+        border-radius: 10px;
+        font-size: 0.88rem;
+      }
+
+      .alert.error {
+        background: var(--err-bg);
+        color: var(--err-text);
+      }
+
+      .alert.warn {
+        background: var(--warn-bg);
+        color: var(--warn-text);
+      }
 
       .alert.ok {
         background: var(--ok-bg);
@@ -167,399 +169,197 @@
         border-top: 1px solid var(--border);
         text-align: center;
       }
-      .proto-step.r { background: var(--vermilion); color: #fff; }
-      .proto-step.y { background: var(--yellow); color: var(--ink); }
-      .proto-bar {
-        flex: 1; height: 9px; background: #262b40; border: 1.5px solid #fff; overflow: hidden;
-      }
-      .proto-bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--cobalt), var(--cyan)); }
 
-      /* Right form cartridge */
-      .hud-right {
-        position: relative; z-index: 1;
-        background: var(--paper); color: var(--ink);
-        border: 3px solid var(--ink);
+      .qr-frame {
+        display: inline-block;
+        background: #fff;
+        padding: 0.7rem;
+        border-radius: 12px;
+        border: 1px solid #d7dee8;
+        margin-bottom: 0.85rem;
+      }
+
+      .qr-frame img {
+        display: block;
+        width: 230px;
+        height: 230px;
+      }
+
+      .badge {
+        display: inline-block;
+        margin: 0.45rem 0 0.75rem;
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .badge.SENT {
+        background: var(--ok-bg);
+        color: var(--ok-text);
+      }
+
+      .badge.PENDING {
+        background: var(--warn-bg);
+        color: var(--warn-text);
+      }
+
+      .badge.FAILED {
+        background: var(--err-bg);
+        color: var(--err-text);
+      }
+
+      .meta {
+        margin: 0.2rem 0;
+        font-size: 0.92rem;
+      }
+
+      .token-box {
+        margin-top: 0.75rem;
+        padding: 0.55rem 0.65rem;
+        border: 1px solid var(--border);
         border-radius: 8px;
-        padding: 16px;
-        box-shadow: 7px 7px 0 var(--yellow), 7px 7px 0 3px var(--ink);
-        display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
-      }
-      .form-head {
-        display: flex; justify-content: space-between; align-items: center;
-        border-bottom: 2px solid var(--ink); padding-bottom: 8px;
-        font-family: var(--pixel); font-size: 8px; text-transform: uppercase;
-      }
-      .form-head span:last-child { background: var(--ink); color: var(--yellow); padding: 3px 6px; }
-
-      .form-grid { display: grid; gap: 10px; }
-      .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-      .field label {
-        display: block; font-family: var(--mono); font-size: 8.5px;
-        font-weight: 700; text-transform: uppercase; margin-bottom: 4px; color: #3a4050;
-      }
-      .field input {
-        width: 100%; height: 44px; padding: 0 11px;
-        background: #fff; border: 2.5px solid var(--ink); border-radius: 2px;
-        color: var(--ink); font-family: var(--mono); font-size: 13px; font-weight: 700;
-        outline: none; box-shadow: inset 2px 2px 0 rgba(0,0,0,.06);
-      }
-      .field input:focus { background: #fff9db; border-color: var(--cobalt); }
-
-      .issue-btn {
-        height: 50px; width: 100%;
-        background: var(--vermilion); color: #fff;
-        border: 3px solid var(--ink); border-radius: 2px;
-        font-family: var(--poster); font-size: 22px; letter-spacing: .04em;
-        text-transform: uppercase; cursor: pointer;
-        clip-path: polygon(0 0, 98% 0, 100% 100%, 2% 100%);
-        box-shadow: 4px 4px 0 var(--ink);
-        transition: transform .1s ease, background .1s ease;
-      }
-      .issue-btn:hover { background: #ff5330; transform: translate(-2px, -2px); }
-      .issue-btn:disabled { opacity: .55; cursor: wait; }
-
-      .error-box {
-        margin-top: 6px; padding: 8px 10px;
-        background: #ffe2d9; border: 2px solid var(--vermilion);
-        font-family: var(--mono); font-size: 11px; font-weight: 700; color: #7a1c07;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.75rem;
+        word-break: break-all;
+        text-align: left;
       }
 
-      .demo-bar { display: none; gap: 6px; margin-top: 8px; align-items: center; }
-      .demo-bar.show { display: flex; }
-      .demo-btn {
-        font-family: var(--pixel); font-size: 7.5px; padding: 5px 7px;
-        border: 2px solid var(--ink); background: #fff; cursor: pointer;
-      }
-      .demo-btn.active { background: var(--ink); color: var(--yellow); }
-
-      /* TICKET STAGE */
-      .stage { margin-top: 26px; }
-      .placeholder {
-        border: 2.5px dashed rgba(255,255,255,.22); border-radius: 8px;
-        padding: 36px 20px; text-align: center; background: var(--surface);
-      }
-      .placeholder .hand { font-family: var(--hand); font-size: 26px; color: var(--yellow); }
-      .placeholder h3 { margin: 4px 0; font-family: var(--poster); font-weight: 400; font-size: 32px; text-transform: uppercase; }
-      .placeholder p { margin: 0 auto; max-width: 44ch; font-size: 13px; color: var(--muted); }
-
-      .stamp-frame {
-        padding: 10px; background: var(--paper-3); border-radius: 5px;
-        box-shadow: 0 24px 54px rgba(0,0,0,.55);
-      }
-      .ticket {
-        display: grid; grid-template-columns: 26px minmax(0, 1.25fr) minmax(0, .85fr) 195px 26px;
-        background: var(--paper); color: var(--ink);
-        border: 2.5px solid var(--ink); overflow: hidden;
-      }
-      .spine {
-        writing-mode: vertical-rl; transform: rotate(180deg);
-        display: flex; align-items: center; justify-content: center;
-        font-family: var(--mono); font-size: 7px; font-weight: 700; letter-spacing: .14em;
-        background: var(--paper-2); border-right: 1.5px solid var(--ink); white-space: nowrap;
-      }
-      .spine.r { transform: none; border-right: 0; border-left: 1.5px solid var(--ink); }
-
-      .tk-main {
-        padding: 18px; border-right: 1.5px dashed rgba(17,19,26,.35);
-        display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
-        background-image: radial-gradient(rgba(17,19,26,.06) 1px, transparent 1.2px);
-        background-size: 12px 12px;
-      }
-      .tk-top {
-        display: flex; justify-content: space-between; align-items: center;
-        font-family: var(--mono); font-size: 8px; font-weight: 700; color: var(--muted-dark);
-        text-transform: uppercase; border-bottom: 1.5px solid rgba(17,19,26,.2); padding-bottom: 6px;
-      }
-      .status-pill {
-        background: var(--cyan); color: var(--ink); padding: 4px 9px;
-        border: 2px solid var(--ink); font-family: var(--pixel); font-size: 8px;
-        box-shadow: 2px 2px 0 var(--ink);
-      }
-      .tk-title {
-        margin: 6px 0 2px; font-family: var(--poster); font-weight: 400;
-        font-size: clamp(34px, 3.8vw, 48px); line-height: .85; text-transform: uppercase;
-        text-shadow: 3px 3px 0 var(--yellow);
-      }
-      .tk-title .cobalt { color: var(--cobalt); display: block; }
-      .tk-title .verm { color: var(--vermilion); display: block; }
-      .tk-tag { font-family: var(--hand); font-size: 21px; color: #3b404d; }
-      .holder-box {
-        background: #fff; border: 2.5px solid var(--ink); padding: 8px 10px;
-        box-shadow: 3px 3px 0 var(--ink);
-      }
-      .holder-box span { display: block; font-family: var(--mono); font-size: 7px; font-weight: 700; color: var(--muted-dark); text-transform: uppercase; }
-      .holder-box strong { display: block; font-family: var(--poster); font-weight: 400; font-size: 23px; line-height: 1.04; text-transform: uppercase; overflow-wrap: anywhere; }
-
-      .tk-meta {
-        padding: 18px 12px; border-right: 1.5px solid var(--ink);
-        background: #e9edf7; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
-      }
-      .m-item span { display: block; font-family: var(--mono); font-size: 7px; font-weight: 700; color: var(--muted-dark); text-transform: uppercase; }
-      .m-item strong { display: block; font-family: var(--mono); font-size: 10px; font-weight: 700; word-break: break-all; }
-
-      .tk-qr { padding: 14px 12px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 9px; text-align: center; }
-      .qr-box { width: 154px; padding: 6px; border: 2.5px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); }
-      .qr-box img { width: 100%; aspect-ratio: 1/1; display: block; image-rendering: pixelated; }
-      .qr-pill { background: var(--cobalt); color: #fff; font-family: var(--poster); font-size: 14px; padding: 4px 8px; text-transform: uppercase; width: 100%; letter-spacing: .05em; }
-
-      .actions { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 16px; }
-      .dl-btn {
-        display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
-        background: var(--yellow); color: var(--ink); border: 2.5px solid var(--ink);
-        padding: 12px 18px; font-weight: 800; font-size: 12.5px; text-transform: uppercase;
-        box-shadow: 4px 4px 0 var(--vermilion);
-      }
-      .tip { font-size: 12.5px; color: var(--muted); max-width: 52ch; }
-      .tip strong { color: #fff; }
-
-      [hidden] { display: none !important; }
-      @media (max-width: 920px) {
-        .hud-wrap { grid-template-columns: 1fr; }
-        .ticket { grid-template-columns: 1fr; }
-        .spine { display: none; }
-        .tk-main, .tk-meta { border-right: 0; border-bottom: 1.5px dashed rgba(17,19,26,.35); }
-        .two-col { grid-template-columns: 1fr; }
+      [hidden] {
+        display: none !important;
       }
     </style>
   </head>
   <body>
-    <div class="page">
-      <header class="topbar">
-        <a class="back-btn" href="/">← ALL DESKS</a>
-        <a class="brand" href="/"><span class="brand-mark">V</span><span>VITOPIA '26</span></a>
-        <div class="desk-tag">DESK 01 / GENERATE PASS</div>
-      </header>
+    <main class="card">
+      <nav class="top-nav">
+        <a href="/">&larr; Home</a>
+        <a href="/scan">Scanner &rarr;</a>
+      </nav>
 
-      <main>
-        <section class="hud-wrap">
-          <div class="hud-left">
-            <div>
-              <div class="slash-banner"><span class="num">01</span> ISSUANCE STAGE!!</div>
-              <h1 class="hero-title">ISSUE A<br /><em>fresh pass!</em></h1>
-            </div>
+      <h1>Generate QR Pass</h1>
+      <p class="subtitle">Commits the pass in PostgreSQL first, then sends email and renders the ES256 QR.</p>
 
-            <p class="sub-copy">
-              Commit pass to DB first, sign ES256 QR token, and fire off the student email.
-              Even if mail fails, the pass is safe in DB and recoverable at Desk 02.
-            </p>
+      <form id="issue-form" novalidate>
+        <label for="reg-number">Registration Number</label>
+        <input id="reg-number" type="text" placeholder="e.g. 22BCE0123" autocomplete="off" required />
 
-            <div class="protocol-card">
-              <div class="protocol-inner">
-                <div class="proto-row">
-                  <span class="proto-step">01</span>
-                  <span>DB COMMIT (PENDING)</span>
-                  <span class="proto-bar"><i></i></span>
-                </div>
-                <div class="proto-row">
-                  <span class="proto-step r">02</span>
-                  <span>ES256 SIGN + QR</span>
-                  <span class="proto-bar"><i style="background:linear-gradient(90deg,var(--vermilion),var(--yellow))"></i></span>
-                </div>
-                <div class="proto-row">
-                  <span class="proto-step y">03</span>
-                  <span>SMTP EMAIL RELAY</span>
-                  <span class="proto-bar"><i style="background:linear-gradient(90deg,var(--yellow),var(--cyan))"></i></span>
-                </div>
-              </div>
-            </div>
-          </div>
+        <label for="holder-name">Full Name</label>
+        <input id="holder-name" type="text" placeholder="e.g. Aarav Sharma" autocomplete="off" required />
 
-          <div class="hud-right">
-            <div class="form-head">
-              <span>STUDENT CARTRIDGE // INPUT</span>
-              <span>READY</span>
-            </div>
+        <label for="email">Student Email</label>
+        <input id="email" type="email" placeholder="name@example.edu.in" autocomplete="off" required />
 
-            <form id="issue-form" class="form-grid" novalidate>
-              <div class="two-col">
-                <div class="field">
-                  <label for="reg_number">Registration Number</label>
-                  <input id="reg_number" type="text" placeholder="22BCE7042" autocomplete="off" required />
-                </div>
-                <div class="field">
-                  <label for="event_code">Event Code</label>
-                  <input id="event_code" type="text" placeholder="VIT-CULT-04" value="VIT-CULT-04" autocomplete="off" required />
-                </div>
-              </div>
-              <div class="field">
-                <label for="holder_name">Holder Full Name</label>
-                <input id="holder_name" type="text" placeholder="Ananya Deshmukh" autocomplete="off" required />
-              </div>
-              <div class="field">
-                <label for="email">University Email</label>
-                <input id="email" type="email" placeholder="ananya.23bce7042@vitapstudent.ac.in" autocomplete="off" required />
-              </div>
-              <button id="submit-btn" class="issue-btn" type="submit">ISSUE PASS ▶</button>
-            </form>
+        <label for="event-code">Event Code</label>
+        <input id="event-code" type="text" value="VITOPIA26" autocomplete="off" required />
 
-            <div id="error-box" class="error-box" hidden role="alert"></div>
+        <button id="submit-btn" type="submit">Issue &amp; Generate QR</button>
+      </form>
 
-            <div id="demo-bar" class="demo-bar">
-              <span style="font-family:var(--pixel);font-size:7.5px;color:#4b5266">DEMO:</span>
-              <button type="button" class="demo-btn active" data-mode="sent">SENT</button>
-              <button type="button" class="demo-btn" data-mode="failed">EMAIL FAILED</button>
-            </div>
-          </div>
-        </section>
+      <div id="error-box" class="alert error" role="alert" hidden></div>
 
-        <section class="stage" aria-live="polite">
-          <div id="placeholder" class="placeholder">
-            <div class="hand">ticket preview prints here ↓</div>
-            <h3>No pass issued yet</h3>
-            <p>Fill the cartridge form above to issue a pass and preview its QR ticket immediately.</p>
-          </div>
+      <section id="result-box" class="result" aria-live="polite" hidden>
+        <div class="qr-frame">
+          <img id="qr-img" alt="Issued VITOPIA Entry QR Code" />
+        </div>
+        <p id="holder-display" style="font-size: 1.15rem; font-weight: 700; margin: 0 0 0.2rem;"></p>
+        <p id="reg-display" class="meta"></p>
+        <p id="pass-id-display" class="meta"></p>
+        <div id="email-badge" class="badge PENDING"></div>
+        <div id="email-note" class="alert warn" hidden></div>
 
-          <div id="result-wrap" hidden>
-            <div class="stamp-frame">
-              <article class="ticket">
-                <div class="spine">VITOPIA '26 · ISSUED PASS</div>
-                <div class="tk-main">
-                  <div>
-                    <div class="tk-top">
-                      <span>VIT-AP AMARAVATI · EDITION '26</span>
-                      <span id="status-pill" class="status-pill">ISSUED · VALID</span>
-                    </div>
-                    <h2 class="tk-title">
-                      <span class="cobalt">VITOPIA</span>
-                      <span>CULTURAL</span>
-                      <span class="verm">FEST '26</span>
-                    </h2>
-                    <div class="tk-tag">issued &amp; ready for gate scan!</div>
-                  </div>
-                  <div class="holder-box">
-                    <span>PASS HOLDER</span>
-                    <strong id="holder-name">—</strong>
-                  </div>
-                </div>
-
-                <div class="tk-meta">
-                  <div class="m-item"><span>REGISTRATION</span><strong id="reg-display">—</strong></div>
-                  <div class="m-item"><span>EVENT CODE</span><strong id="event-display" style="color:var(--cobalt)">—</strong></div>
-                  <div class="m-item"><span>EMAIL STATUS</span><strong id="email-status-display" style="color:var(--vermilion)">—</strong></div>
-                  <div class="m-item"><span>SERIAL NO.</span><strong id="passid-display">—</strong></div>
-                </div>
-
-                <aside class="tk-qr">
-                  <span style="font-family:var(--mono);font-size:7.5px;font-weight:700">SCAN AT GATE</span>
-                  <div class="qr-box"><img id="qr-img" alt="VITOPIA QR" /></div>
-                  <div class="qr-pill">ADMIT ONE</div>
-                </aside>
-
-                <div class="spine r">GATE 19:00–21:00 IST · NO RE-ENTRY</div>
-              </article>
-            </div>
-
-            <div class="actions">
-              <div class="tip" id="result-tip">Pass committed to DB and emailed.</div>
-              <a id="download-link" class="dl-btn" download="vitopia-pass.png">↓ Download QR (PNG)</a>
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
+        <a id="download-link" class="btn-link" download="vitopia-pass.png">Download QR (PNG)</a>
+        <div id="token-box" class="token-box" hidden></div>
+        <button id="copy-token-btn" type="button" class="secondary" hidden>Copy QR Token</button>
+      </section>
+    </main>
 
     <script>
-      (function () {
-        const form = document.getElementById('issue-form');
-        const regEl = document.getElementById('reg_number');
-        const nameEl = document.getElementById('holder_name');
-        const emailEl = document.getElementById('email');
-        const eventEl = document.getElementById('event_code');
-        const submitBtn = document.getElementById('submit-btn');
-        const errorBox = document.getElementById('error-box');
-        const placeholder = document.getElementById('placeholder');
-        const resultWrap = document.getElementById('result-wrap');
-        const qrImg = document.getElementById('qr-img');
-        const holderName = document.getElementById('holder-name');
-        const regDisplay = document.getElementById('reg-display');
-        const eventDisplay = document.getElementById('event-display');
-        const passIdDisplay = document.getElementById('passid-display');
-        const emailStatusDisplay = document.getElementById('email-status-display');
-        const statusPill = document.getElementById('status-pill');
-        const resultTip = document.getElementById('result-tip');
-        const downloadLink = document.getElementById('download-link');
-        const demoBar = document.getElementById('demo-bar');
-        const demoBtns = Array.from(document.querySelectorAll('.demo-btn'));
+      const form = document.getElementById('issue-form');
+      const regInput = document.getElementById('reg-number');
+      const nameInput = document.getElementById('holder-name');
+      const emailInput = document.getElementById('email');
+      const eventInput = document.getElementById('event-code');
+      const submitBtn = document.getElementById('submit-btn');
+      const errorBox = document.getElementById('error-box');
+      const resultBox = document.getElementById('result-box');
+      const qrImg = document.getElementById('qr-img');
+      const holderDisplay = document.getElementById('holder-display');
+      const regDisplay = document.getElementById('reg-display');
+      const passIdDisplay = document.getElementById('pass-id-display');
+      const emailBadge = document.getElementById('email-badge');
+      const emailNote = document.getElementById('email-note');
+      const downloadLink = document.getElementById('download-link');
+      const tokenBox = document.getElementById('token-box');
+      const copyTokenBtn = document.getElementById('copy-token-btn');
 
-        const isDemo = location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
-        let demoMode = 'sent';
-        if (isDemo) demoBar.classList.add('show');
+      let currentToken = '';
 
-        demoBtns.forEach(function (b) {
-          b.addEventListener('click', function () {
-            demoMode = b.dataset.mode;
-            demoBtns.forEach(function (x) { x.classList.toggle('active', x === b); });
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.hidden = false;
+        resultBox.hidden = true;
+      }
+
+      copyTokenBtn.addEventListener('click', async () => {
+        if (!currentToken) return;
+        try {
+          await navigator.clipboard.writeText(currentToken);
+          copyTokenBtn.textContent = 'Copied!';
+          setTimeout(() => { copyTokenBtn.textContent = 'Copy QR Token'; }, 1500);
+        } catch {
+          copyTokenBtn.textContent = 'Select & copy token above';
+        }
+      });
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        errorBox.hidden = true;
+        resultBox.hidden = true;
+        emailNote.hidden = true;
+        currentToken = '';
+
+        const payload = {
+          reg_number: regInput.value.trim().toUpperCase(),
+          holder_name: nameInput.value.trim(),
+          email: emailInput.value.trim(),
+          event_code: eventInput.value.trim().toUpperCase(),
+        };
+
+        if (!payload.reg_number || !payload.holder_name || !payload.email || !payload.event_code) {
+          showError('Please fill in all fields.');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Generating...';
+
+        try {
+          const issueRes = await fetch('/api/passes/issue', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
           });
-        });
+          const issueData = await issueRes.json().catch(() => ({}));
 
-        function demoQr(text) {
-          const n = 29, cell = 8, quiet = 3, size = (n + quiet * 2) * cell;
-          let seed = 2166136261;
-          for (let i = 0; i < text.length; i++) { seed ^= text.charCodeAt(i); seed = Math.imul(seed, 16777619); }
-          function rnd() { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 4294967296; }
-          const g = Array.from({ length: n }, function () { return Array(n).fill(null); });
-          function finder(x0, y0) {
-            for (let y = -1; y < 8; y++) for (let x = -1; x < 8; x++) {
-              if (x0+x>=0 && y0+y>=0 && x0+x<n && y0+y<n) g[y0+y][x0+x] = false;
-            }
-            for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) {
-              g[y0+y][x0+x] = x===0||x===6||y===0||y===6||(x>=2&&x<=4&&y>=2&&y<=4);
-            }
-          }
-          finder(0,0); finder(n-7,0); finder(0,n-7);
-          for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-            if (g[y][x] === null) g[y][x] = rnd() > 0.52;
-          }
-          let r = '';
-          for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-            if (g[y][x]) r += '<rect x="' + (x+quiet)*cell + '" y="' + (y+quiet)*cell + '" width="' + cell + '" height="' + cell + '"/>';
-          }
-          return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-            '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><g fill="#101218">' + r + '</g></svg>'
-          );
-        }
-
-        function showError(msg) {
-          errorBox.textContent = msg;
-          errorBox.hidden = false;
-          resultWrap.hidden = true;
-          placeholder.hidden = false;
-        }
-
-        function renderPass(pass, emailStatus, qrUrl) {
-          errorBox.hidden = true;
-          placeholder.hidden = true;
-
-          holderName.textContent = pass.holder_name || '—';
-          regDisplay.textContent = pass.reg_number || '—';
-          eventDisplay.textContent = pass.event_code || '—';
-          passIdDisplay.textContent = pass.pass_id || '—';
-          emailStatusDisplay.textContent = emailStatus || pass.email_status || 'PENDING';
-          statusPill.textContent = 'ISSUED · VALID';
-          qrImg.src = qrUrl;
-          downloadLink.href = qrUrl;
-          downloadLink.download = 'vitopia-pass-' + (pass.reg_number || 'pass') + '.png';
-
-          if (emailStatus === 'SENT') {
-            resultTip.innerHTML = '<strong>Email sent!</strong> Student can also re-download anytime at /pass.';
-          } else {
-            resultTip.innerHTML = '<strong>Pass saved in DB.</strong> Email failed/pending — download QR below or use /pass.';
+          if (!issueRes.ok) {
+            showError(issueData.message || 'Could not issue pass.');
+            return;
           }
 
-          resultWrap.hidden = false;
-        }
+          const pass = issueData.pass || {};
+          const emailStatus = issueData.email_status || pass.email_status || 'PENDING';
 
-        form.addEventListener('submit', async function (ev) {
-          ev.preventDefault();
-          errorBox.hidden = true;
+          const dlUrl =
+            '/api/passes/download?reg_number=' +
+            encodeURIComponent(pass.reg_number || payload.reg_number) +
+            '&event_code=' +
+            encodeURIComponent(pass.event_code || payload.event_code);
+          const dlRes = await fetch(dlUrl, { headers: { Accept: 'application/json' } });
+          const dlData = await dlRes.json().catch(() => ({}));
 
-          const reg_number = regEl.value.trim().toUpperCase();
-          const holder_name = nameEl.value.trim();
-          const email = emailEl.value.trim();
-          const event_code = eventEl.value.trim().toUpperCase();
-
-          if (!reg_number || !holder_name || !email || !event_code) {
-            showError('All four fields are required.');
+          if (!dlRes.ok) {
+            showError(dlData.message || 'Pass saved, but QR download failed.');
             return;
           }
 
@@ -589,43 +389,27 @@
             emailNote.hidden = false;
           }
 
-          submitBtn.disabled = true;
-          submitBtn.textContent = 'ISSUING…';
+          downloadLink.href = dlData.qr_data_url;
+          downloadLink.download = 'vitopia-pass-' + dlData.reg_number + '.png';
 
-          try {
-            const res = await fetch('/api/passes/issue', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-              body: JSON.stringify({ reg_number, holder_name, email, event_code }),
-            });
-            const data = await res.json().catch(function () { return {}; });
-            if (!res.ok) {
-              showError(data.message || data.error || 'Failed to issue pass.');
-              return;
-            }
-
-            let qrUrl = '';
-            try {
-              const dl = await fetch(
-                '/api/passes/download?reg_number=' + encodeURIComponent(reg_number) + '&event_code=' + encodeURIComponent(event_code)
-              );
-              if (dl.ok) {
-                const dlData = await dl.json();
-                qrUrl = dlData.qr_data_url || '';
-              }
-            } catch (_) {}
-
-            if (!qrUrl) qrUrl = demoQr(reg_number + (data.pass && data.pass.pass_id ? data.pass.pass_id : ''));
-
-            renderPass(data.pass || { reg_number, holder_name, event_code }, data.email_status, qrUrl);
-          } catch (err) {
-            showError('Network error. Connect to event LAN or server.');
-          } finally {
-            submitBtn.disabled = false;
-            submitBtn.textContent = 'ISSUE PASS ▶';
+          if (typeof dlData.qr_token === 'string' && dlData.qr_token.length > 0) {
+            currentToken = dlData.qr_token;
+            tokenBox.textContent = currentToken;
+            tokenBox.hidden = false;
+            copyTokenBtn.hidden = false;
+          } else {
+            tokenBox.hidden = true;
+            copyTokenBtn.hidden = true;
           }
-        });
-      })();
+
+          resultBox.hidden = false;
+        } catch {
+          showError('Network error. Confirm the server is reachable.');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Issue & Generate QR';
+        }
+      });
     </script>
   </body>
 </html>
